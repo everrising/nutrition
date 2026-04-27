@@ -201,16 +201,34 @@
 
                 <div class="body-map-column">
                     <div class="body-map-container">
-                        <h2>🫀 身体示意系统</h2>
-                        <p class="body-map-hint">点击图中的器官，结合您的健康数据查看个性化建议</p>
-                        <div class="body-svg-wrapper">
-                            {{ body_svg | safe }}
-                        </div>
-                        <div class="organ-info-box" id="organInfoBox">
-                            <h3 id="organTitle">选择一个器官</h3>
-                            <div id="organInfoContent">
-                                <p>请点击上方人体图中的器官，结合您的健康数据查看该器官的个性化健康分析。</p>
-                            </div>
+                        <h2>🫀 器官健康指南</h2>
+                        <p class="body-map-hint">点击下方器官卡片查看详细健康建议</p>
+                        
+                        <div class="organ-cards-grid">
+                            {% set organ_order = ['brain', 'heart', 'lungs', 'liver', 'stomach', 'pancreas', 'kidneys', 'intestines', 'spine'] %}
+                            {% for organ_id in organ_order %}
+                                {% if organ_id in organ_info %}
+                                    {% set organ = organ_info[organ_id] %}
+                                    <div class="organ-card" onclick="showOrganDetails('{{ organ_id }}')">
+                                        <div class="organ-card-header">
+                                            {% if organ_id == 'brain' %}🧠{% elif organ_id == 'heart' %}❤️{% elif organ_id == 'lungs' %}🫁{% elif organ_id == 'liver' %}🫀{% elif organ_id == 'stomach' %}🫄{% elif organ_id == 'pancreas' %}🥛{% elif organ_id == 'kidneys' %}🫘{% elif organ_id == 'intestines' %}🦴{% elif organ_id == 'spine' %}🦴{% endif %}
+                                            <span class="organ-card-name">{{ organ.name }}</span>
+                                        </div>
+                                        <div class="organ-card-preview">
+                                            <p class="organ-card-desc">{{ organ.description[:50] }}...</p>
+                                            <div class="organ-card-key-nutrients">
+                                                <span class="nutrient-label">关键营养素：</span>
+                                                {% for nutrient in organ.key_nutrients[:3] %}
+                                                    <span class="nutrient-tag-small">{{ nutrient }}</span>
+                                                {% endfor %}
+                                                {% if organ.key_nutrients|length > 3 %}
+                                                    <span class="nutrient-tag-small">+{{ organ.key_nutrients|length - 3 }}种</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
                         </div>
                     </div>
                 </div>
@@ -470,6 +488,81 @@
                 padding: 12px;
             }
         }
+
+        .organ-cards-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-height: none;
+            overflow-y: visible;
+        }
+
+        .organ-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #e0e0e0;
+        }
+
+        .organ-card:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .organ-card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .organ-card-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 1rem;
+        }
+
+        .organ-card-desc {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .organ-card-key-nutrients {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .nutrient-label {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .nutrient-tag-small {
+            display: inline-block;
+            padding: 3px 8px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .organ-cards-grid {
+                gap: 10px;
+            }
+            
+            .organ-card {
+                padding: 12px;
+            }
+        }
     </style>
 
     <script>
@@ -563,6 +656,13 @@
             document.getElementById('deepAnalyzeBtn').onclick = function() {
                 performDeepAnalysis(organId, organName);
             };
+        }
+
+        function showOrganDetails(organId) {
+            const organ = organData[organId];
+            if (organ) {
+                openOrganModal(organId, organ.name);
+            }
         }
 
         function performDeepAnalysis(organId, organName) {
