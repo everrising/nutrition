@@ -8,6 +8,20 @@ load_dotenv()
 app = Flask(__name__)
 app.secret_key = os.urandom(24)
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+SVG_PATH = os.path.join(BASE_DIR, 'static', 'svg', 'human-body.svg')
+
+def load_body_svg():
+    """读取人体SVG文件"""
+    try:
+        with open(SVG_PATH, 'r', encoding='utf-8') as f:
+            return f.read()
+    except Exception as e:
+        print(f"读取SVG文件失败: {e}")
+        return ""
+
+BODY_SVG = load_body_svg()
+
 ORGAN_INFO = {
     "brain": {
         "name": "大脑",
@@ -312,7 +326,7 @@ def call_llm_api(user_info):
 @app.route('/')
 def index():
     """首页 - 输入表单"""
-    return render_template('index.html')
+    return render_template('index.html', body_svg=BODY_SVG, organ_info=ORGAN_INFO)
 
 
 @app.route('/analyze', methods=['POST'])
@@ -354,7 +368,7 @@ def analyze():
             flash('AI分析失败，请稍后重试。', 'error')
             return redirect(url_for('index'))
 
-        return render_template('result.html', user_info=user_info, result=result, organ_info=ORGAN_INFO)
+        return render_template('result.html', user_info=user_info, result=result, organ_info=ORGAN_INFO, body_svg=BODY_SVG)
 
     except ValueError as e:
         flash('请输入有效的数值！', 'error')

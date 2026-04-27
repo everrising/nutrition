@@ -101,7 +101,7 @@
                         <h2>🫀 身体示意系统</h2>
                         <p class="body-map-hint">点击图中的器官，查看该器官的健康注意事项</p>
                         <div class="body-svg-wrapper">
-                            {% include 'static/svg/human-body.svg' %}
+                            {{ body_svg | safe }}
                         </div>
                         <div class="organ-info-box" id="organInfoBox">
                             <h3 id="organTitle">选择一个器官</h3>
