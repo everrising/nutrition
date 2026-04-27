@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>营养分析结果 - 智能营养分析系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📋 营养分析结果</h1>
+            <p class="subtitle">AI为您生成的个性化健康饮食方案</p>
+        </header>
+
+        <main class="main-content">
+            <section class="card user-info-card">
+                <h2>👤 您的健康数据</h2>
+                <div class="health-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">身高</span>
+                        <span class="stat-value">{{ user_info.height }} cm</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">体重</span>
+                        <span class="stat-value">{{ user_info.weight }} kg</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">BMI指数</span>
+                        <span class="stat-value bmi-value {% if user_info.bmi_category == '正常' %}normal{% elif user_info.bmi_category == '偏瘦' %}underweight{% elif user_info.bmi_category == '超重' %}overweight{% else %}obese{% endif %}">
+                            {{ user_info.bmi }}
+                        </span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">体重状况</span>
+                        <span class="stat-value status-badge {% if user_info.bmi_category == '正常' %}status-normal{% elif user_info.bmi_category == '偏瘦' %}status-underweight{% elif user_info.bmi_category == '超重' %}status-overweight{% else %}status-obese{% endif %}">
+                            {{ user_info.bmi_category }}
+                        </span>
+                    </div>
+                </div>
+                {% if user_info.age and user_info.age != '未知' %}
+                <div class="additional-info">
+                    <p><strong>年龄：</strong>{{ user_info.age }} 岁</p>
+                    {% if user_info.gender and user_info.gender != '未知' %}
+                    <p><strong>性别：</strong>{{ user_info.gender }}</p>
+                    {% endif %}
+                    {% if user_info.health_info and user_info.health_info != '无特殊情况' %}
+                    <p><strong>健康状况：</strong>{{ user_info.health_info }}</p>
+                    {% endif %}
+                    {% if user_info.diet_preference and user_info.diet_preference != '无特殊偏好' %}
+                    <p><strong>饮食偏好：</strong>{{ user_info.diet_preference }}</p>
+                    {% endif %}
+                    {% if user_info.exercise %}
+                    <p><strong>运动情况：</strong>{{ user_info.exercise }}</p>
+                    {% endif %}
+                    {% if user_info.special_needs and user_info.special_needs != '无' %}
+                    <p><strong>特殊需求：</strong>{{ user_info.special_needs }}</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </section>
+
+            {% if result.overall_assessment %}
+            <section class="card assessment-card">
+                <h2>📊 整体健康评估</h2>
+                <div class="assessment-content">
+                    <p>{{ result.overall_assessment }}</p>
+                </div>
+            </section>
+            {% endif %}
+
+            {% if result.nutritional_goals or result.dietary_principles %}
+            <section class="card goals-card">
+                <h2>🎯 营养目标与饮食原则</h2>
+                {% if result.nutritional_goals %}
+                <div class="goals-section">
+                    <h3>📈 营养目标</h3>
+                    <p>{{ result.nutritional_goals }}</p>
+                </div>
+                {% endif %}
+                {% if result.dietary_principles %}
+                <div class="principles-section">
+                    <h3>📝 饮食原则</h3>
+                    <p>{{ result.dietary_principles }}</p>
+                </div>
+                {% endif %}
+            </section>
+            {% endif %}
+
+            {% if result.food_advice %}
+            <section class="card food-advice-card">
+                <h2>🥗 食物建议</h2>
+                <div class="food-grid">
+                    {% if result.food_advice.recommended_foods %}
+                    <div class="food-column recommended">
+                        <h3>✅ 推荐食物</h3>
+                        <ul class="food-list">
+                            {% for food in result.food_advice.recommended_foods %}
+                            <li>{{ food }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                    {% if result.food_advice.avoid_foods %}
+                    <div class="food-column avoid">
+                        <h3>❌ 避免食物</h3>
+                        <ul class="food-list">
+                            {% for food in result.food_advice.avoid_foods %}
+                            <li>{{ food }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+            {% endif %}
+
+            {% if result.weekly_meal_plan %}
+            <section class="card meal-plan-card">
+                <h2>🍱 一周饮食食谱</h2>
+                <div class="meal-tabs">
+                    {% for meal in result.weekly_meal_plan %}
+                    <input type="radio" name="day" id="day-{{ loop.index }}" {% if loop.first %}checked{% endif %}>
+                    <label for="day-{{ loop.index }}" class="day-label">{{ meal.day }}</label>
+                    {% endfor %}
+                </div>
+                <div class="meal-content-wrapper">
+                    {% for meal in result.weekly_meal_plan %}
+                    <div class="meal-content" id="content-{{ loop.index }}">
+                        <div class="meal-type">
+                            <h4>🌅 早餐</h4>
+                            <p>{{ meal.breakfast }}</p>
+                        </div>
+                        <div class="meal-type">
+                            <h4>☀️ 午餐</h4>
+                            <p>{{ meal.lunch }}</p>
+                        </div>
+                        <div class="meal-type">
+                            <h4>🌙 晚餐</h4>
+                            <p>{{ meal.dinner }}</p>
+                        </div>
+                        {% if meal.snacks %}
+                        <div class="meal-type">
+                            <h4>🍎 加餐/点心</h4>
+                            <p>{{ meal.snacks }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            {% if result.shopping_list %}
+            <section class="card shopping-list-card">
+                <h2>🛒 一周购物清单</h2>
+                <div class="shopping-items">
+                    <ul>
+                        {% for item in result.shopping_list %}
+                        <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </section>
+            {% endif %}
+
+            {% if result.lifestyle_advice %}
+            <section class="card lifestyle-card">
+                <h2>💪 生活方式建议</h2>
+                <div class="lifestyle-content">
+                    <p>{{ result.lifestyle_advice }}</p>
+                </div>
+            </section>
+            {% endif %}
+
+            <div class="action-buttons">
+                <a href="{{ url_for('index') }}" class="btn btn-secondary">🔄 重新分析</a>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>⚠️ 免责声明：本系统提供的建议仅供参考，不构成医疗建议。如有健康问题，请及时咨询专业医生。</p>
+        </footer>
+    </div>
+
+    <style>
+        .meal-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .meal-tabs input[type="radio"] {
+            display: none;
+        }
+        
+        .day-label {
+            padding: 10px 20px;
+            background: #e8e8e8;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .day-label:hover {
+            background: #d0d0d0;
+        }
+        
+        .meal-tabs input[type="radio"]:checked + .day-label {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .meal-content {
+            display: none;
+        }
+        
+        .meal-tabs input[type="radio"]:nth-child(1):checked ~ .meal-content-wrapper #content-1,
+        .meal-tabs input[type="radio"]:nth-child(3):checked ~ .meal-content-wrapper #content-2,
+        .meal-tabs input[type="radio"]:nth-child(5):checked ~ .meal-content-wrapper #content-3,
+        .meal-tabs input[type="radio"]:nth-child(7):checked ~ .meal-content-wrapper #content-4,
+        .meal-tabs input[type="radio"]:nth-child(9):checked ~ .meal-content-wrapper #content-5,
+        .meal-tabs input[type="radio"]:nth-child(11):checked ~ .meal-content-wrapper #content-6,
+        .meal-tabs input[type="radio"]:nth-child(13):checked ~ .meal-content-wrapper #content-7 {
+            display: block;
+        }
+        
+        .meal-type {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .meal-type h4 {
+            margin: 0 0 8px 0;
+            color: #333;
+            font-size: 16px;
+        }
+        
+        .meal-type p {
+            margin: 0;
+            color: #555;
+            line-height: 1.6;
+        }
+    </style>
+</body>
+</html>
