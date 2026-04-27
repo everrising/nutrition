@@ -1,0 +1,84 @@
+<svg id="human-body" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 500" width="300" height="500">
+  <defs>
+    <linearGradient id="skinGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFE4C4;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#DEB887;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="organGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ff6b6b;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#ee5a5a;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <g id="body-outline">
+    <ellipse cx="150" cy="60" rx="40" ry="45" fill="url(#skinGradient)" stroke="#CD853F" stroke-width="2"/>
+    <path d="M110 100 Q100 120 110 150 L110 220 Q100 240 105 260 L90 400 Q85 410 90 420 L105 420 Q110 410 110 400 L120 280 L180 280 L190 400 Q190 410 195 420 L210 420 Q215 410 210 400 L195 260 Q200 240 190 220 L190 150 Q200 120 190 100 Z" 
+          fill="url(#skinGradient)" stroke="#CD853F" stroke-width="2"/>
+    <path d="M110 100 Q80 110 70 150 Q60 170 70 190 L85 200 Q90 180 95 150 Q100 120 110 110 Z" 
+          fill="url(#skinGradient)" stroke="#CD853F" stroke-width="2"/>
+    <path d="M190 100 Q220 110 230 150 Q240 170 230 190 L215 200 Q210 180 205 150 Q200 120 190 110 Z" 
+          fill="url(#skinGradient)" stroke="#CD853F" stroke-width="2"/>
+  </g>
+  
+  <g id="organs">
+    <g class="organ" id="brain" data-organ="brain" data-name="大脑">
+      <ellipse cx="150" cy="55" rx="30" ry="35" fill="#f0e68c" opacity="0.8" stroke="#daa520" stroke-width="1"/>
+      <path d="M120 55 Q130 40 150 40 Q170 40 180 55" stroke="#8b4513" stroke-width="1" fill="none" opacity="0.5"/>
+      <path d="M120 55 Q130 70 150 70 Q170 70 180 55" stroke="#8b4513" stroke-width="1" fill="none" opacity="0.5"/>
+    </g>
+    
+    <g class="organ" id="heart" data-organ="heart" data-name="心脏">
+      <path d="M135 160 Q135 150 145 150 Q155 150 155 160 Q155 150 165 150 Q175 150 175 160 Q175 180 155 200 Q135 180 135 160 Z" 
+            fill="#ff6b6b" opacity="0.9" stroke="#c0392b" stroke-width="1.5"/>
+    </g>
+    
+    <g class="organ" id="lungs" data-organ="lungs" data-name="肺部">
+      <path d="M105 140 Q90 150 90 180 Q90 220 115 230 L115 140 Z" 
+            fill="#ff9999" opacity="0.7" stroke="#cc7777" stroke-width="1.5"/>
+      <path d="M195 140 Q210 150 210 180 Q210 220 185 230 L185 140 Z" 
+            fill="#ff9999" opacity="0.7" stroke="#cc7777" stroke-width="1.5"/>
+    </g>
+    
+    <g class="organ" id="liver" data-organ="liver" data-name="肝脏">
+      <path d="M100 210 Q100 200 130 195 Q180 190 190 200 Q195 210 190 225 Q180 240 150 240 Q120 235 105 225 Q100 218 100 210 Z" 
+            fill="#8b0000" opacity="0.7" stroke="#5c0000" stroke-width="1.5"/>
+    </g>
+    
+    <g class="organ" id="stomach" data-organ="stomach" data-name="胃部">
+      <ellipse cx="140" cy="255" rx="35" ry="30" fill="#ffcccc" opacity="0.8" stroke="#cc9999" stroke-width="1.5"/>
+    </g>
+    
+    <g class="organ" id="pancreas" data-organ="pancreas" data-name="胰腺">
+      <path d="M170 250 Q190 245 200 255 Q205 265 190 270 Q170 265 170 250 Z" 
+            fill="#f0e68c" opacity="0.7" stroke="#daa520" stroke-width="1"/>
+    </g>
+    
+    <g class="organ" id="kidneys" data-organ="kidneys" data-name="肾脏">
+      <ellipse cx="115" cy="280" rx="18" ry="25" fill="#cd5c5c" opacity="0.7" stroke="#8b0000" stroke-width="1"/>
+      <ellipse cx="185" cy="280" rx="18" ry="25" fill="#cd5c5c" opacity="0.7" stroke="#8b0000" stroke-width="1"/>
+    </g>
+    
+    <g class="organ" id="intestines" data-organ="intestines" data-name="肠道">
+      <ellipse cx="150" cy="330" rx="55" ry="40" fill="#deb887" opacity="0.6" stroke="#a0522d" stroke-width="1"/>
+      <path d="M110 310 Q120 330 150 330 Q180 330 190 310" stroke="#a0522d" stroke-width="1" fill="none" opacity="0.5"/>
+      <path d="M110 330 Q130 350 150 350 Q170 350 190 330" stroke="#a0522d" stroke-width="1" fill="none" opacity="0.5"/>
+    </g>
+    
+    <g class="organ" id="spine" data-organ="spine" data-name="脊柱">
+      <rect x="145" y="100" width="10" height="200" fill="#f5deb3" opacity="0.5" stroke="#daa520" stroke-width="1"/>
+    </g>
+  </g>
+  
+  <g id="organ-labels">
+    <text x="150" y="40" text-anchor="middle" font-size="10" fill="#333" font-weight="bold">大脑</text>
+    <text x="155" y="155" text-anchor="middle" font-size="9" fill="#fff" font-weight="bold">心</text>
+    <text x="100" y="180" text-anchor="middle" font-size="9" fill="#fff" font-weight="bold">肺</text>
+    <text x="200" y="180" text-anchor="middle" font-size="9" fill="#fff" font-weight="bold">肺</text>
+    <text x="150" y="220" text-anchor="middle" font-size="9" fill="#fff" font-weight="bold">肝</text>
+    <text x="140" y="260" text-anchor="middle" font-size="9" fill="#666" font-weight="bold">胃</text>
+    <text x="185" y="260" text-anchor="middle" font-size="9" fill="#666" font-weight="bold">胰</text>
+    <text x="110" y="285" text-anchor="middle" font-size="9" fill="#fff" font-weight="bold">肾</text>
+    <text x="190" y="285" text-anchor="middle" font-size="9" fill="#fff" font-weight="bold">肾</text>
+    <text x="150" y="340" text-anchor="middle" font-size="9" fill="#666" font-weight="bold">肠</text>
+  </g>
+</svg>
