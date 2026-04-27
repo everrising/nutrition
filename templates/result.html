@@ -18,6 +18,18 @@
                 <div class="result-column">
                     <section class="card user-info-card">
                         <h2>👤 您的健康数据</h2>
+                        
+                        <form id="reAnalyzeForm" action="/analyze" method="POST" style="display: none;">
+                            <input type="hidden" id="reAge" name="age" value="{{ user_info.age if user_info.age and user_info.age != '未知' else 30 }}">
+                            <input type="hidden" name="height" value="{{ user_info.height }}">
+                            <input type="hidden" name="weight" value="{{ user_info.weight }}">
+                            <input type="hidden" name="gender" value="{{ user_info.gender if user_info.gender and user_info.gender != '未知' else '' }}">
+                            <input type="hidden" name="health_info" value="{{ user_info.health_info if user_info.health_info and user_info.health_info != '无特殊情况' else '' }}">
+                            <input type="hidden" name="diet_preference" value="{{ user_info.diet_preference if user_info.diet_preference and user_info.diet_preference != '无特殊偏好' else '' }}">
+                            <input type="hidden" name="exercise" value="{{ user_info.exercise if user_info.exercise else '' }}">
+                            <input type="hidden" name="special_needs" value="{{ user_info.special_needs if user_info.special_needs and user_info.special_needs != '无' else '' }}">
+                        </form>
+                        
                         <div class="health-stats">
                             <div class="stat-item">
                                 <span class="stat-label">身高</span>
@@ -40,9 +52,33 @@
                                 </span>
                             </div>
                         </div>
-                        {% if user_info.age and user_info.age != '未知' %}
+                        
+                        <div class="age-adjustment-section">
+                            <div class="age-adjustment-header">
+                                <h3>🎂 调整年龄</h3>
+                                <span class="age-hint">调整年龄后点击「重新分析」获取个性化建议</span>
+                            </div>
+                            <div class="age-selector-result">
+                                <button type="button" class="age-btn age-minus" onclick="adjustResultAge(-1)">
+                                    <span class="btn-icon">−</span>
+                                </button>
+                                <div class="age-display">
+                                    <div class="age-number" id="resultAgeDisplay">
+                                        {{ user_info.age if user_info.age and user_info.age != '未知' else 30 }}
+                                    </div>
+                                    <div class="age-unit">岁</div>
+                                </div>
+                                <button type="button" class="age-btn age-plus" onclick="adjustResultAge(1)">
+                                    <span class="btn-icon">+</span>
+                                </button>
+                            </div>
+                            <button type="button" class="btn btn-primary re-analyze-btn" onclick="reAnalyzeWithNewAge()">
+                                🔄 重新分析
+                            </button>
+                        </div>
+                        
+                        {% if user_info.gender and user_info.gender != '未知' or user_info.health_info and user_info.health_info != '无特殊情况' or user_info.diet_preference and user_info.diet_preference != '无特殊偏好' or user_info.exercise or user_info.special_needs and user_info.special_needs != '无' %}
                         <div class="additional-info">
-                            <p><strong>年龄：</strong>{{ user_info.age }} 岁</p>
                             {% if user_info.gender and user_info.gender != '未知' %}
                             <p><strong>性别：</strong>{{ user_info.gender }}</p>
                             {% endif %}
@@ -563,6 +599,205 @@
                 padding: 12px;
             }
         }
+
+        /* 年龄调整区域样式 */
+        .age-adjustment-section {
+            margin-top: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(17, 153, 142, 0.05) 0%, rgba(56, 239, 125, 0.05) 100%);
+            border-radius: 16px;
+            border: 1px solid rgba(17, 153, 142, 0.1);
+        }
+
+        .age-adjustment-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .age-adjustment-header h3 {
+            margin: 0 0 8px 0;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+        }
+
+        .age-hint {
+            font-size: 0.85rem;
+            color: var(--text-tertiary);
+        }
+
+        .age-selector-result {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .age-selector-result .age-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 2px solid var(--primary-color);
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .age-selector-result .age-btn:hover {
+            background: var(--primary-gradient);
+            border-color: var(--primary-color);
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(17, 153, 142, 0.3);
+        }
+
+        .age-selector-result .age-btn:active {
+            transform: scale(0.95);
+        }
+
+        .age-selector-result .age-btn:hover .btn-icon {
+            color: white;
+        }
+
+        .age-selector-result .btn-icon {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--primary-color);
+            transition: color 0.3s ease;
+            line-height: 1;
+        }
+
+        .age-selector-result .age-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 90px;
+            position: relative;
+        }
+
+        .age-selector-result .age-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            line-height: 1;
+            position: relative;
+            overflow: hidden;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-shadow: 0 2px 4px rgba(17, 153, 142, 0.1);
+        }
+
+        .age-selector-result .age-number.animating {
+            animation: digitPop 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .age-selector-result .age-unit {
+            font-size: 0.95rem;
+            color: var(--text-tertiary);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        @keyframes digitPop {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.3) translateY(-10px);
+                opacity: 0.8;
+            }
+            100% {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .age-selector-result .age-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.7);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%, -50%);
+            transform-origin: 50% 50%;
+        }
+
+        .age-selector-result .age-btn:active::after {
+            opacity: 1;
+            transform: scale(20, 20) translate(-50%, -50%);
+            transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+        }
+
+        .re-analyze-btn {
+            display: block;
+            width: 100%;
+            max-width: 250px;
+            margin: 0 auto;
+            padding: 14px 32px;
+            font-size: 1rem;
+            border-radius: 50px;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(17, 153, 142, 0.3);
+        }
+
+        .re-analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(17, 153, 142, 0.4);
+        }
+
+        .re-analyze-btn:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .age-adjustment-section {
+                padding: 15px;
+            }
+
+            .age-selector-result {
+                gap: 15px;
+            }
+
+            .age-selector-result .age-btn {
+                width: 44px;
+                height: 44px;
+            }
+
+            .age-selector-result .btn-icon {
+                font-size: 22px;
+            }
+
+            .age-selector-result .age-number {
+                font-size: 2.5rem;
+                height: 60px;
+            }
+
+            .re-analyze-btn {
+                max-width: 100%;
+                padding: 12px 24px;
+                font-size: 0.95rem;
+            }
+        }
     </style>
 
     <script>
@@ -833,6 +1068,65 @@
         document.addEventListener('keydown', function(event) {
             if (event.key === 'Escape') {
                 document.getElementById('foodLinksModal').style.display = 'none';
+            }
+        });
+
+        let currentResultAge = {{ user_info.age if user_info.age and user_info.age != '未知' else 30 }};
+        const minResultAge = 1;
+        const maxResultAge = 120;
+
+        function adjustResultAge(delta) {
+            const newAge = currentResultAge + delta;
+            
+            if (newAge >= minResultAge && newAge <= maxResultAge) {
+                currentResultAge = newAge;
+                updateResultAgeDisplay();
+                animateResultAgeChange();
+            }
+        }
+
+        function updateResultAgeDisplay() {
+            document.getElementById('reAge').value = currentResultAge;
+            document.getElementById('resultAgeDisplay').textContent = currentResultAge;
+        }
+
+        function animateResultAgeChange() {
+            const ageDisplay = document.getElementById('resultAgeDisplay');
+            
+            ageDisplay.classList.remove('animating');
+            void ageDisplay.offsetWidth;
+            ageDisplay.classList.add('animating');
+
+            setTimeout(() => {
+                ageDisplay.classList.remove('animating');
+            }, 500);
+        }
+
+        function reAnalyzeWithNewAge() {
+            const reAnalyzeBtn = document.querySelector('.re-analyze-btn');
+            const originalText = reAnalyzeBtn.innerHTML;
+            
+            reAnalyzeBtn.innerHTML = '⏳ 分析中...';
+            reAnalyzeBtn.disabled = true;
+            reAnalyzeBtn.style.opacity = '0.7';
+            reAnalyzeBtn.style.cursor = 'not-allowed';
+
+            setTimeout(() => {
+                document.getElementById('reAnalyzeForm').submit();
+            }, 300);
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (document.activeElement.tagName === 'INPUT' || 
+                document.activeElement.tagName === 'TEXTAREA' ||
+                document.activeElement.tagName === 'SELECT') {
+                return;
+            }
+
+            if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+                adjustResultAge(1);
+            } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+                adjustResultAge(-1);
             }
         });
     </script>
