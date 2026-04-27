@@ -1,0 +1,179 @@
+<svg id="human-body" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 520" width="300" height="520">
+  <defs>
+    <linearGradient id="skinGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFE4C4;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#DEB887;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="brainGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFE4B5;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#DEB887;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="heartGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FF6B6B;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#E74C3C;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#C0392B;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="lungGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFB3B3;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FF8080;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="liverGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#8B4513;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#A0522D;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#654321;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="stomachGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFE4E1;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FFCDD2;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="pancreasGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#F5DEB3;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#DEB887;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="kidneyGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#CD5C5C;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#8B0000;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="intestineGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#DEB887;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#D2691E;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="spineGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#F5F5DC;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#F5DEB3;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#DEB887;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="spinalDisc" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFFFFF;stop-opacity:0.9" />
+      <stop offset="100%" style="stop-color:#E8E8E8;stop-opacity:0.9" />
+    </linearGradient>
+  </defs>
+  
+  <g id="body-outline">
+    <ellipse cx="150" cy="50" rx="38" ry="42" fill="url(#skinGradient)" stroke="#CD853F" stroke-width="1.5"/>
+    <path d="M112 92 Q102 110 108 140 L108 210 Q100 230 105 255 L92 420 Q88 430 92 440 L108 440 Q112 430 112 420 L122 280 L178 280 L188 420 Q188 430 192 440 L208 440 Q212 430 208 420 L195 255 Q200 230 192 210 L192 140 Q198 110 188 92 Z" 
+          fill="url(#skinGradient)" stroke="#CD853F" stroke-width="1.5"/>
+    <path d="M112 92 Q82 102 72 145 Q62 165 72 185 L87 195 Q92 175 97 145 Q102 112 112 102 Z" 
+          fill="url(#skinGradient)" stroke="#CD853F" stroke-width="1.5"/>
+    <path d="M188 92 Q218 102 228 145 Q238 165 228 185 L213 195 Q208 175 203 145 Q198 112 188 102 Z" 
+          fill="url(#skinGradient)" stroke="#CD853F" stroke-width="1.5"/>
+  </g>
+  
+  <g id="spine" class="organ" data-organ="spine" data-name="脊柱">
+    <path d="M150 95 Q152 100 150 110 Q148 120 150 130 Q152 140 150 150 
+             Q148 160 150 170 Q152 180 150 190 Q148 200 150 210 
+             Q152 220 150 230 Q148 240 150 250 Q152 260 150 270 
+             Q148 280 150 290 Q152 300 150 310" 
+          stroke="url(#spineGradient)" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <ellipse cx="150" cy="105" rx="10" ry="5" fill="url(#spinalDisc)"/>
+    <ellipse cx="150" cy="125" rx="10" ry="5" fill="url(#spinalDisc)"/>
+    <ellipse cx="150" cy="145" rx="10" ry="5" fill="url(#spinalDisc)"/>
+    <ellipse cx="150" cy="165" rx="10" ry="5" fill="url(#spinalDisc)"/>
+    <ellipse cx="150" cy="185" rx="10" ry="5" fill="url(#spinalDisc)"/>
+    <ellipse cx="150" cy="205" rx="10" ry="5" fill="url(#spinalDisc)"/>
+    <ellipse cx="150" cy="225" rx="10" ry="5" fill="url(#spinalDisc)"/>
+    <ellipse cx="150" cy="245" rx="10" ry="5" fill="url(#spinalDisc)"/>
+    <ellipse cx="150" cy="265" rx="10" ry="5" fill="url(#spinalDisc)"/>
+    <ellipse cx="150" cy="285" rx="10" ry="5" fill="url(#spinalDisc)"/>
+    <ellipse cx="150" cy="305" rx="10" ry="5" fill="url(#spinalDisc)"/>
+  </g>
+  
+  <g id="organs">
+    <g class="organ" id="brain" data-organ="brain" data-name="大脑">
+      <ellipse cx="150" cy="50" rx="32" ry="38" fill="url(#brainGradient)" opacity="0.9"/>
+      <path d="M120 45 Q135 30 150 30 Q165 30 180 45" stroke="#CD853F" stroke-width="1" fill="none" opacity="0.6"/>
+      <path d="M120 55 Q135 45 150 45 Q165 45 180 55" stroke="#CD853F" stroke-width="1" fill="none" opacity="0.6"/>
+      <path d="M120 65 Q135 55 150 55 Q165 55 180 65" stroke="#CD853F" stroke-width="1" fill="none" opacity="0.6"/>
+      <path d="M120 40 Q115 50 118 60 Q122 70 130 75" stroke="#CD853F" stroke-width="0.8" fill="none" opacity="0.4"/>
+      <path d="M180 40 Q185 50 182 60 Q178 70 170 75" stroke="#CD853F" stroke-width="0.8" fill="none" opacity="0.4"/>
+    </g>
+    
+    <g class="organ" id="lungs" data-organ="lungs" data-name="肺部">
+      <path d="M95 100 Q80 105 75 125 Q70 150 75 175 Q80 195 100 205 Q115 210 125 200 L125 115 Q115 105 95 100 Z" 
+            fill="url(#lungGradient)" opacity="0.85" stroke="#E74C3C" stroke-width="1"/>
+      <path d="M205 100 Q220 105 225 125 Q230 150 225 175 Q220 195 200 205 Q185 210 175 200 L175 115 Q185 105 205 100 Z" 
+            fill="url(#lungGradient)" opacity="0.85" stroke="#E74C3C" stroke-width="1"/>
+      <path d="M125 150 Q130 155 125 165 Q120 175 125 185" stroke="#FF6B6B" stroke-width="1" fill="none" opacity="0.5"/>
+      <path d="M100 140 Q105 150 100 165 Q95 180 100 190" stroke="#FF6B6B" stroke-width="1" fill="none" opacity="0.5"/>
+      <path d="M175 150 Q170 155 175 165 Q180 175 175 185" stroke="#FF6B6B" stroke-width="1" fill="none" opacity="0.5"/>
+      <path d="M200 140 Q195 150 200 165 Q205 180 200 190" stroke="#FF6B6B" stroke-width="1" fill="none" opacity="0.5"/>
+    </g>
+    
+    <g class="organ" id="heart" data-organ="heart" data-name="心脏">
+      <path d="M142 130 Q135 120 145 115 Q155 110 160 120 
+               Q170 110 175 120 Q180 130 175 145 
+               Q170 160 155 180 Q145 170 142 155 Q138 140 142 130 Z" 
+            fill="url(#heartGradient)" opacity="0.95"/>
+      <ellipse cx="145" cy="125" rx="8" ry="6" fill="#FADBD8" opacity="0.6"/>
+      <ellipse cx="165" cy="125" rx="8" ry="6" fill="#FADBD8" opacity="0.6"/>
+    </g>
+    
+    <g class="organ" id="liver" data-organ="liver" data-name="肝脏">
+      <path d="M175 200 Q210 200 220 215 Q225 230 220 245 
+               Q215 260 190 265 Q160 265 145 255 
+               Q130 245 125 230 Q120 215 135 210 
+               Q155 205 175 200 Z" 
+            fill="url(#liverGradient)" opacity="0.85" stroke="#654321" stroke-width="1"/>
+      <path d="M150 215 Q160 220 165 235" stroke="#4A235A" stroke-width="1.5" fill="none" opacity="0.4"/>
+      <path d="M155 215 Q165 218 170 230" stroke="#4A235A" stroke-width="1.5" fill="none" opacity="0.4"/>
+      <path d="M160 215 Q170 215 175 225" stroke="#4A235A" stroke-width="1.5" fill="none" opacity="0.4"/>
+    </g>
+    
+    <g class="organ" id="stomach" data-organ="stomach" data-name="胃部">
+      <path d="M85 215 Q75 225 78 240 Q82 255 100 265 
+               Q120 275 145 270 Q160 265 165 250 
+               Q170 235 160 225 Q145 215 120 215 Q100 215 85 215 Z" 
+            fill="url(#stomachGradient)" opacity="0.9" stroke="#F8BBD0" stroke-width="1.5"/>
+      <ellipse cx="90" cy="240" rx="8" ry="6" fill="#FFEBEE" opacity="0.5"/>
+    </g>
+    
+    <g class="organ" id="pancreas" data-organ="pancreas" data-name="胰腺">
+      <path d="M160 255 Q180 250 200 255 Q215 262 210 275 
+               Q200 285 175 285 Q155 280 145 270 Q140 260 150 255 Q155 253 160 255 Z" 
+            fill="url(#pancreasGradient)" opacity="0.85" stroke="#D2B48C" stroke-width="1"/>
+      <circle cx="165" cy="265" r="3" fill="#DEB887" opacity="0.6"/>
+      <circle cx="180" cy="262" r="2.5" fill="#DEB887" opacity="0.6"/>
+      <circle cx="195" cy="265" r="3" fill="#DEB887" opacity="0.6"/>
+    </g>
+    
+    <g class="organ" id="kidneys" data-organ="kidneys" data-name="肾脏">
+      <path d="M75 290 Q60 285 55 300 Q50 315 55 330 
+               Q60 345 75 340 Q85 335 90 320 Q95 305 90 295 Q85 290 75 290 Z" 
+            fill="url(#kidneyGradient)" opacity="0.8" stroke="#8B0000" stroke-width="1"/>
+      <path d="M225 290 Q240 285 245 300 Q250 315 245 330 
+               Q240 345 225 340 Q215 335 210 320 Q205 305 210 295 Q215 290 225 290 Z" 
+            fill="url(#kidneyGradient)" opacity="0.8" stroke="#8B0000" stroke-width="1"/>
+      <ellipse cx="70" cy="310" rx="8" ry="12" fill="#FFFFFF" opacity="0.3"/>
+      <ellipse cx="230" cy="310" rx="8" ry="12" fill="#FFFFFF" opacity="0.3"/>
+      <path d="M75 340 Q75 355 95 365" stroke="#8B0000" stroke-width="2" fill="none" opacity="0.6"/>
+      <path d="M225 340 Q225 355 205 365" stroke="#8B0000" stroke-width="2" fill="none" opacity="0.6"/>
+    </g>
+    
+    <g class="organ" id="intestines" data-organ="intestines" data-name="肠道">
+      <path d="M90 275 Q95 330 95 350 Q95 375 110 385 
+               Q130 395 150 395 Q170 395 190 385 Q205 375 205 350 
+               Q205 330 200 310 Q195 295 180 290 Q160 285 140 290 
+               Q120 295 115 310 Q110 325 115 340 Q120 355 135 360 
+               Q150 365 165 360 Q175 355 175 340" 
+            stroke="url(#intestineGradient)" stroke-width="10" fill="none" stroke-linecap="round" opacity="0.7"/>
+      <circle cx="92" cy="275" r="8" fill="#DEB887" opacity="0.8"/>
+      <path d="M95 395 Q95 410 130 415" stroke="#D2691E" stroke-width="3" fill="none" opacity="0.6"/>
+      <path d="M130 415 Q150 418 170 415" stroke="#D2691E" stroke-width="3" fill="none" opacity="0.6"/>
+      <path d="M170 415 Q200 410 205 395" stroke="#D2691E" stroke-width="3" fill="none" opacity="0.6"/>
+    </g>
+  </g>
+  
+  <g id="organ-labels">
+    <text x="150" y="82" text-anchor="middle" font-size="10" fill="#8B4513" font-weight="bold">大脑</text>
+    <text x="152" y="180" text-anchor="middle" font-size="9" fill="#fff" font-weight="bold" stroke="#E74C3C" stroke-width="0.3">心脏</text>
+    <text x="95" y="220" text-anchor="middle" font-size="9" fill="#fff" font-weight="bold" stroke="#E74C3C" stroke-width="0.3">肺</text>
+    <text x="205" y="220" text-anchor="middle" font-size="9" fill="#fff" font-weight="bold" stroke="#E74C3C" stroke-width="0.3">肺</text>
+    <text x="180" y="280" text-anchor="middle" font-size="9" fill="#fff" font-weight="bold" stroke="#654321" stroke-width="0.3">肝</text>
+    <text x="110" y="290" text-anchor="middle" font-size="9" fill="#C2185B" font-weight="bold">胃</text>
+    <text x="180" y="295" text-anchor="middle" font-size="8" fill="#8B4513" font-weight="bold">胰腺</text>
+    <text x="70" y="355" text-anchor="middle" font-size="9" fill="#fff" font-weight="bold" stroke="#8B0000" stroke-width="0.3">肾</text>
+    <text x="230" y="355" text-anchor="middle" font-size="9" fill="#fff" font-weight="bold" stroke="#8B0000" stroke-width="0.3">肾</text>
+    <text x="150" y="420" text-anchor="middle" font-size="9" fill="#8B4513" font-weight="bold">肠道</text>
+    <text x="165" y="320" text-anchor="middle" font-size="8" fill="#DEB887" font-weight="bold">脊柱</text>
+  </g>
+</svg>
