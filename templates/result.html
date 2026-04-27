@@ -166,6 +166,25 @@
                     </section>
                     {% endif %}
 
+                    <section class="card food-links-card">
+                        <h2>🔗 食材购买与烹饪教程</h2>
+                        <p class="food-links-hint">点击下方食材查看购买链接和详细烹饪教程</p>
+                        <div class="food-links-grid">
+                            {% set common_foods = ['三文鱼', '鸡胸肉', '西兰花', '鸡蛋', '牛奶', '燕麦', '菠菜', '番茄', '苹果', '香蕉', '牛肉', '酸奶'] %}
+                            {% for food in common_foods %}
+                                {% if food in food_links %}
+                                <div class="food-link-item" data-food="{{ food }}" onclick="showFoodLinks('{{ food }}')">
+                                    <div class="food-name">{{ food }}</div>
+                                    <div class="food-actions">
+                                        <span class="food-action-icon">🛒</span>
+                                        <span class="food-action-icon">📖</span>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </section>
+
                     {% if result.lifestyle_advice %}
                     <section class="card lifestyle-card">
                         <h2>💪 生活方式建议</h2>
@@ -215,6 +234,25 @@
             </div>
             <div id="modalOrganActions" style="display: none;">
                 <button id="deepAnalyzeBtn" class="btn btn-primary">🔍 深度AI分析</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="foodLinksModal" class="modal">
+        <div class="modal-content">
+            <span class="close-food-modal">&times;</span>
+            <h2 id="modalFoodName">食材名称</h2>
+            <div id="modalFoodLinksInfo">
+                <div class="food-links-detail-section">
+                    <h4>🛒 购买链接</h4>
+                    <div id="purchaseLinks" class="purchase-links">
+                    </div>
+                </div>
+                <div class="food-links-detail-section">
+                    <h4>📖 烹饪教程</h4>
+                    <div id="tutorialLinks" class="tutorial-links">
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -285,6 +323,152 @@
 
         .result-column {
             min-width: 0;
+        }
+
+        .food-links-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #fff 100%);
+        }
+
+        .food-links-hint {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .food-links-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 15px;
+        }
+
+        .food-link-item {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #e0e0e0;
+            text-align: center;
+        }
+
+        .food-link-item:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .food-link-item .food-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .food-link-item .food-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .food-link-item .food-action-icon {
+            font-size: 1.2rem;
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+
+        .food-link-item:hover .food-action-icon {
+            opacity: 1;
+        }
+
+        .food-links-detail-section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .food-links-detail-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .food-links-detail-section h4 {
+            font-size: 1rem;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .purchase-links,
+        .tutorial-links {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .purchase-link-item,
+        .tutorial-link-item {
+            background: #f8f9fa;
+            padding: 12px 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .purchase-link-item:hover,
+        .tutorial-link-item:hover {
+            background: #f0f0f0;
+            border-left-color: var(--primary-color);
+        }
+
+        .purchase-link-item a,
+        .tutorial-link-item a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            display: block;
+        }
+
+        .purchase-link-item a:hover,
+        .tutorial-link-item a:hover {
+            text-decoration: underline;
+        }
+
+        .purchase-link-item .platform,
+        .tutorial-link-item .title {
+            font-size: 0.95rem;
+        }
+
+        .close-food-modal {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 15px 20px;
+            transition: color 0.3s ease;
+        }
+
+        .close-food-modal:hover,
+        .close-food-modal:focus {
+            color: #333;
+        }
+
+        #modalFoodLinksInfo {
+            padding: 25px 30px;
+        }
+
+        @media (max-width: 768px) {
+            .food-links-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+            
+            .food-link-item {
+                padding: 12px;
+            }
         }
     </style>
 
@@ -483,6 +667,72 @@
         document.addEventListener('keydown', function(event) {
             if (event.key === 'Escape') {
                 document.getElementById('organModal').style.display = 'none';
+            }
+        });
+
+        const foodLinksData = {{ food_links | tojson | safe }};
+
+        function showFoodLinks(foodName) {
+            const modal = document.getElementById('foodLinksModal');
+            const modalFoodName = document.getElementById('modalFoodName');
+            const purchaseLinks = document.getElementById('purchaseLinks');
+            const tutorialLinks = document.getElementById('tutorialLinks');
+
+            const foodData = foodLinksData[foodName];
+            if (!foodData) {
+                return;
+            }
+
+            modal.style.display = 'block';
+            modalFoodName.textContent = '🍽️ ' + foodName;
+
+            let purchaseHtml = '';
+            if (foodData.purchase_links && foodData.purchase_links.length > 0) {
+                foodData.purchase_links.forEach(link => {
+                    purchaseHtml += `
+                        <div class="purchase-link-item">
+                            <a href="${link.url}" target="_blank" rel="noopener noreferrer">
+                                <span class="platform">🛒 ${link.platform}</span>
+                            </a>
+                        </div>
+                    `;
+                });
+            } else {
+                purchaseHtml = '<p class="no-data">暂无购买链接</p>';
+            }
+            purchaseLinks.innerHTML = purchaseHtml;
+
+            let tutorialHtml = '';
+            if (foodData.tutorials && foodData.tutorials.length > 0) {
+                foodData.tutorials.forEach(tutorial => {
+                    tutorialHtml += `
+                        <div class="tutorial-link-item">
+                            <a href="${tutorial.url}" target="_blank" rel="noopener noreferrer">
+                                <span class="title">📖 ${tutorial.title}</span>
+                            </a>
+                        </div>
+                    `;
+                });
+            } else {
+                tutorialHtml = '<p class="no-data">暂无教程链接</p>';
+            }
+            tutorialLinks.innerHTML = tutorialHtml;
+        }
+
+        document.querySelector('.close-food-modal').addEventListener('click', function() {
+            document.getElementById('foodLinksModal').style.display = 'none';
+        });
+
+        window.addEventListener('click', function(event) {
+            const foodModal = document.getElementById('foodLinksModal');
+            if (event.target === foodModal) {
+                foodModal.style.display = 'none';
+            }
+        });
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                document.getElementById('foodLinksModal').style.display = 'none';
             }
         });
     </script>

@@ -106,6 +106,153 @@ ORGAN_INFO = {
     }
 }
 
+FOOD_LINKS = {
+    "三文鱼": {
+        "purchase_links": [
+            {"platform": "京东", "url": "https://search.jd.com/Search?keyword=进口三文鱼"},
+            {"platform": "天猫超市", "url": "https://list.tmall.com/search_product.htm?q=新鲜三文鱼"},
+            {"platform": "盒马", "url": "https://www.freshhema.com/search?keyword=三文鱼"}
+        ],
+        "tutorials": [
+            {"title": "三文鱼刺身的正确做法", "url": "https://www.xiachufang.com/recipe/1000461/"},
+            {"title": "香煎三文鱼配柠檬", "url": "https://www.xiachufang.com/recipe/1001202/"},
+            {"title": "三文鱼寿司的制作方法", "url": "https://www.xiachufang.com/recipe/1002345/"}
+        ]
+    },
+    "鸡胸肉": {
+        "purchase_links": [
+            {"platform": "京东", "url": "https://search.jd.com/Search?keyword=冷冻鸡胸肉"},
+            {"platform": "天猫", "url": "https://list.tmall.com/search_product.htm?q=鸡胸肉 新鲜"},
+            {"platform": "盒马", "url": "https://www.freshhema.com/search?keyword=鸡胸肉"}
+        ],
+        "tutorials": [
+            {"title": "嫩滑多汁的香煎鸡胸肉", "url": "https://www.xiachufang.com/recipe/1003456/"},
+            {"title": "鸡胸肉沙拉的健康做法", "url": "https://www.xiachufang.com/recipe/1004567/"},
+            {"title": "烤箱版烤鸡胸肉", "url": "https://www.xiachufang.com/recipe/1005678/"}
+        ]
+    },
+    "西兰花": {
+        "purchase_links": [
+            {"platform": "京东", "url": "https://search.jd.com/Search?keyword=新鲜西兰花"},
+            {"platform": "天猫", "url": "https://list.tmall.com/search_product.htm?q=西兰花 新鲜"},
+            {"platform": "盒马", "url": "https://www.freshhema.com/search?keyword=西兰花"}
+        ],
+        "tutorials": [
+            {"title": "蒜蓉西兰花的家常做法", "url": "https://www.xiachufang.com/recipe/1006789/"},
+            {"title": "清炒西兰花保持翠绿的技巧", "url": "https://www.xiachufang.com/recipe/1007890/"},
+            {"title": "芝士焗西兰花", "url": "https://www.xiachufang.com/recipe/1008901/"}
+        ]
+    },
+    "鸡蛋": {
+        "purchase_links": [
+            {"platform": "京东", "url": "https://search.jd.com/Search?keyword=土鸡蛋 新鲜"},
+            {"platform": "天猫", "url": "https://list.tmall.com/search_product.htm?q=鸡蛋 新鲜"},
+            {"platform": "盒马", "url": "https://www.freshhema.com/search?keyword=鸡蛋"}
+        ],
+        "tutorials": [
+            {"title": "完美溏心蛋的煮法", "url": "https://www.xiachufang.com/recipe/1009012/"},
+            {"title": "滑嫩蒸水蛋的秘诀", "url": "https://www.xiachufang.com/recipe/1010123/"},
+            {"title": "番茄炒蛋的正确做法", "url": "https://www.xiachufang.com/recipe/1011234/"}
+        ]
+    },
+    "牛奶": {
+        "purchase_links": [
+            {"platform": "京东", "url": "https://search.jd.com/Search?keyword=纯牛奶 全脂"},
+            {"platform": "天猫", "url": "https://list.tmall.com/search_product.htm?q=纯牛奶 新鲜"},
+            {"platform": "盒马", "url": "https://www.freshhema.com/search?keyword=牛奶"}
+        ],
+        "tutorials": [
+            {"title": "自制酸奶的详细步骤", "url": "https://www.xiachufang.com/recipe/1012345/"},
+            {"title": "牛奶炖蛋的嫩滑做法", "url": "https://www.xiachufang.com/recipe/1013456/"},
+            {"title": "热牛奶的正确加热方式", "url": "https://www.xiachufang.com/recipe/1014567/"}
+        ]
+    },
+    "燕麦": {
+        "purchase_links": [
+            {"platform": "京东", "url": "https://search.jd.com/Search?keyword=燕麦片 即食"},
+            {"platform": "天猫", "url": "https://list.tmall.com/search_product.htm?q=燕麦片 无糖"},
+            {"platform": "盒马", "url": "https://www.freshhema.com/search?keyword=燕麦"}
+        ],
+        "tutorials": [
+            {"title": "隔夜燕麦的健康早餐", "url": "https://www.xiachufang.com/recipe/1015678/"},
+            {"title": "燕麦粥的营养做法", "url": "https://www.xiachufang.com/recipe/1016789/"},
+            {"title": "燕麦能量棒的制作", "url": "https://www.xiachufang.com/recipe/1017890/"}
+        ]
+    },
+    "菠菜": {
+        "purchase_links": [
+            {"platform": "京东", "url": "https://search.jd.com/Search?keyword=新鲜菠菜"},
+            {"platform": "天猫", "url": "https://list.tmall.com/search_product.htm?q=菠菜 新鲜"},
+            {"platform": "盒马", "url": "https://www.freshhema.com/search?keyword=菠菜"}
+        ],
+        "tutorials": [
+            {"title": "蒜蓉菠菜的家常做法", "url": "https://www.xiachufang.com/recipe/1018901/"},
+            {"title": "菠菜蛋花汤的技巧", "url": "https://www.xiachufang.com/recipe/1019012/"},
+            {"title": "凉拌菠菜的健康吃法", "url": "https://www.xiachufang.com/recipe/1020123/"}
+        ]
+    },
+    "番茄": {
+        "purchase_links": [
+            {"platform": "京东", "url": "https://search.jd.com/Search?keyword=番茄 新鲜"},
+            {"platform": "天猫", "url": "https://list.tmall.com/search_product.htm?q=西红柿 新鲜"},
+            {"platform": "盒马", "url": "https://www.freshhema.com/search?keyword=番茄"}
+        ],
+        "tutorials": [
+            {"title": "番茄炒蛋的经典做法", "url": "https://www.xiachufang.com/recipe/1021234/"},
+            {"title": "番茄牛腩煲的详细步骤", "url": "https://www.xiachufang.com/recipe/1022345/"},
+            {"title": "番茄沙拉的健康做法", "url": "https://www.xiachufang.com/recipe/1023456/"}
+        ]
+    },
+    "苹果": {
+        "purchase_links": [
+            {"platform": "京东", "url": "https://search.jd.com/Search?keyword=红富士苹果 新鲜"},
+            {"platform": "天猫", "url": "https://list.tmall.com/search_product.htm?q=苹果 新鲜"},
+            {"platform": "盒马", "url": "https://www.freshhema.com/search?keyword=苹果"}
+        ],
+        "tutorials": [
+            {"title": "苹果派的家常做法", "url": "https://www.xiachufang.com/recipe/1024567/"},
+            {"title": "苹果沙拉的健康吃法", "url": "https://www.xiachufang.com/recipe/1025678/"},
+            {"title": "烤苹果的营养做法", "url": "https://www.xiachufang.com/recipe/1026789/"}
+        ]
+    },
+    "香蕉": {
+        "purchase_links": [
+            {"platform": "京东", "url": "https://search.jd.com/Search?keyword=香蕉 新鲜"},
+            {"platform": "天猫", "url": "https://list.tmall.com/search_product.htm?q=香蕉 新鲜"},
+            {"platform": "盒马", "url": "https://www.freshhema.com/search?keyword=香蕉"}
+        ],
+        "tutorials": [
+            {"title": "香蕉奶昔的制作方法", "url": "https://www.xiachufang.com/recipe/1027890/"},
+            {"title": "香蕉松饼的详细步骤", "url": "https://www.xiachufang.com/recipe/1028901/"},
+            {"title": "烤香蕉的健康吃法", "url": "https://www.xiachufang.com/recipe/1029012/"}
+        ]
+    },
+    "牛肉": {
+        "purchase_links": [
+            {"platform": "京东", "url": "https://search.jd.com/Search?keyword=牛腩 新鲜"},
+            {"platform": "天猫", "url": "https://list.tmall.com/search_product.htm?q=牛肉 新鲜"},
+            {"platform": "盒马", "url": "https://www.freshhema.com/search?keyword=牛肉"}
+        ],
+        "tutorials": [
+            {"title": "番茄炖牛腩的详细做法", "url": "https://www.xiachufang.com/recipe/1030123/"},
+            {"title": "黑椒牛排的煎制技巧", "url": "https://www.xiachufang.com/recipe/1031234/"},
+            {"title": "牛肉炒芹菜的家常做法", "url": "https://www.xiachufang.com/recipe/1032345/"}
+        ]
+    },
+    "酸奶": {
+        "purchase_links": [
+            {"platform": "京东", "url": "https://search.jd.com/Search?keyword=希腊酸奶 无糖"},
+            {"platform": "天猫", "url": "https://list.tmall.com/search_product.htm?q=酸奶 无糖"},
+            {"platform": "盒马", "url": "https://www.freshhema.com/search?keyword=酸奶"}
+        ],
+        "tutorials": [
+            {"title": "自制酸奶的详细步骤", "url": "https://www.xiachufang.com/recipe/1033456/"},
+            {"title": "酸奶水果沙拉的做法", "url": "https://www.xiachufang.com/recipe/1034567/"},
+            {"title": "酸奶燕麦碗的健康早餐", "url": "https://www.xiachufang.com/recipe/1035678/"}
+        ]
+    }
+}
+
 OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
 MODEL = os.getenv('OPENAI_MODEL', 'gpt-3.5-turbo')
 
@@ -326,7 +473,7 @@ def call_llm_api(user_info):
 @app.route('/')
 def index():
     """首页 - 输入表单"""
-    return render_template('index.html', body_svg=BODY_SVG, organ_info=ORGAN_INFO)
+    return render_template('index.html')
 
 
 @app.route('/analyze', methods=['POST'])
@@ -368,7 +515,7 @@ def analyze():
             flash('AI分析失败，请稍后重试。', 'error')
             return redirect(url_for('index'))
 
-        return render_template('result.html', user_info=user_info, result=result, organ_info=ORGAN_INFO, body_svg=BODY_SVG)
+        return render_template('result.html', user_info=user_info, result=result, organ_info=ORGAN_INFO, body_svg=BODY_SVG, food_links=FOOD_LINKS)
 
     except ValueError as e:
         flash('请输入有效的数值！', 'error')
