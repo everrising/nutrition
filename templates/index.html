@@ -14,8 +14,17 @@
         </header>
 
         <main class="main-content">
-            <div class="form-container">
-                <form class="health-form" action="/analyze" method="POST">
+            <!-- 功能标签页导航 -->
+            <div class="feature-tabs">
+                <button type="button" class="tab-btn active" onclick="switchTab('health-form-tab')">📊 健康分析</button>
+                <button type="button" class="tab-btn" onclick="switchTab('chat-tab')">💬 AI对话助手</button>
+                <button type="button" class="tab-btn" onclick="switchTab('image-tab')">📷 食物图片识别</button>
+            </div>
+
+            <!-- 健康分析表单 -->
+            <div id="health-form-tab" class="tab-content active">
+                <div class="form-container">
+                    <form class="health-form" action="/analyze" method="POST">
                     <div class="form-section">
                         <h2>📊 基本信息</h2>
                         <div class="form-row">
@@ -104,6 +113,97 @@
                         <p class="form-note">* 标记为必填项，其他信息越完整，建议越精准</p>
                     </div>
                 </form>
+                </div>
+            </div>
+
+            <!-- AI对话助手标签页 -->
+            <div id="chat-tab" class="tab-content">
+                <div class="chat-container">
+                    <div class="chat-layout">
+                        <!-- 聊天主区域 -->
+                        <div class="chat-main">
+                            <div class="chat-header">
+                                <h3>💬 AI营养助手</h3>
+                                <p>与AI助手交流，获取个性化的营养建议和健康指导</p>
+                            </div>
+                            
+                            <div class="chat-messages" id="chatMessages">
+                                <div class="chat-message assistant">
+                                    <div class="message-avatar">🤖</div>
+                                    <div class="message-content">
+                                        <p>您好！我是您的AI营养助手。我可以帮您解答关于饮食、营养、健康生活方式的问题。请问有什么可以帮您的吗？</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="chat-input-area">
+                                <div class="input-wrapper">
+                                    <textarea id="chatInput" placeholder="输入您的问题... (按 Enter 发送，Shift+Enter 换行)" rows="2"></textarea>
+                                    <button type="button" class="btn btn-primary send-btn" onclick="sendChatMessage()">发送</button>
+                                </div>
+                                <div class="quick-questions">
+                                    <span class="quick-question" onclick="sendQuickQuestion('如何控制血糖？')">如何控制血糖？</span>
+                                    <span class="quick-question" onclick="sendQuickQuestion('高血压患者应该吃什么？')">高血压饮食</span>
+                                    <span class="quick-question" onclick="sendQuickQuestion('如何健康减重？')">健康减重</span>
+                                    <span class="quick-question" onclick="sendQuickQuestion('什么是均衡饮食？')">均衡饮食</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 用户画像侧边栏 -->
+                        <div class="profile-sidebar">
+                            <div class="profile-header">
+                                <h3>👤 用户画像</h3>
+                                <button type="button" class="btn btn-small refresh-profile-btn" onclick="refreshUserProfile()">🔄 刷新</button>
+                            </div>
+                            
+                            <div class="profile-content" id="profileContent">
+                                <div class="profile-empty">
+                                    <p>开始与AI助手对话</p>
+                                    <p>对话越多，用户画像越精准</p>
+                                </div>
+                            </div>
+                            
+                            <div class="profile-actions">
+                                <button type="button" class="btn btn-secondary clear-chat-btn" onclick="clearChatHistory()">🗑️ 清除对话</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 食物图片识别标签页 -->
+            <div id="image-tab" class="tab-content">
+                <div class="image-analysis-container">
+                    <div class="image-upload-section">
+                        <h3>📷 食物图片识别</h3>
+                        <p>上传食物图片，AI将识别食物种类、判断健康程度并分析营养价值</p>
+                        
+                        <div class="upload-area" id="uploadArea">
+                            <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                            <div class="upload-placeholder" id="uploadPlaceholder">
+                                <div class="upload-icon">📷</div>
+                                <p>点击或拖拽图片到此处</p>
+                                <p class="upload-hint">支持 JPG、PNG、GIF 格式，最大 5MB</p>
+                            </div>
+                            <div class="image-preview" id="imagePreview" style="display: none;">
+                                <img id="previewImage" alt="预览图片">
+                                <button type="button" class="btn btn-small remove-image-btn" onclick="removePreviewImage()">✕ 移除</button>
+                            </div>
+                        </div>
+                        
+                        <button type="button" class="btn btn-primary analyze-image-btn" id="analyzeImageBtn" onclick="analyzeFoodImage()" disabled>
+                            🔍 开始分析
+                        </button>
+                    </div>
+                    
+                    <div class="image-result-section" id="imageResultSection" style="display: none;">
+                        <h3>📊 分析结果</h3>
+                        <div class="result-content" id="imageResultContent">
+                            <!-- 分析结果将在这里显示 -->
+                        </div>
+                    </div>
+                </div>
             </div>
         </main>
 
@@ -309,6 +409,10 @@
                 if (document.activeElement.tagName === 'INPUT' || 
                     document.activeElement.tagName === 'TEXTAREA' ||
                     document.activeElement.tagName === 'SELECT') {
+                    if (document.activeElement.id === 'chatInput' && e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        sendChatMessage();
+                    }
                     return;
                 }
 
@@ -319,6 +423,503 @@
                 }
             });
         });
+
+        // ==================== 标签页切换功能 ====================
+        function switchTab(tabId) {
+            // 移除所有标签页的active状态
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // 添加当前标签页的active状态
+            event.target.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // ==================== 聊天功能 ====================
+        let isSendingMessage = false;
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message || isSendingMessage) {
+                return;
+            }
+            
+            isSendingMessage = true;
+            const sendBtn = document.querySelector('.send-btn');
+            const originalText = sendBtn.textContent;
+            sendBtn.textContent = '发送中...';
+            sendBtn.disabled = true;
+            
+            // 添加用户消息到聊天界面
+            addChatMessage('user', message);
+            input.value = '';
+            
+            // 发送消息到后端
+            fetch('/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ message: message })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    addChatMessage('assistant', data.response);
+                    
+                    // 如果对话数量足够，尝试更新用户画像
+                    if (data.conversation_count >= 3) {
+                        refreshUserProfile();
+                    }
+                } else {
+                    addChatMessage('assistant', '抱歉，处理您的请求时出现了错误。请稍后重试。');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                addChatMessage('assistant', '抱歉，网络连接出现问题。请检查网络连接后重试。');
+            })
+            .finally(() => {
+                isSendingMessage = false;
+                sendBtn.textContent = originalText;
+                sendBtn.disabled = false;
+            });
+        }
+
+        function sendQuickQuestion(question) {
+            const input = document.getElementById('chatInput');
+            input.value = question;
+            sendChatMessage();
+        }
+
+        function addChatMessage(role, content) {
+            const chatMessages = document.getElementById('chatMessages');
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${role}`;
+            
+            const avatar = role === 'user' ? '👤' : '🤖';
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${avatar}</div>
+                <div class="message-content">
+                    <p>${content}</p>
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            
+            // 滚动到底部
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // ==================== 用户画像功能 ====================
+        function refreshUserProfile() {
+            const profileContent = document.getElementById('profileContent');
+            
+            // 显示加载状态
+            profileContent.innerHTML = `
+                <div class="profile-loading">
+                    <div class="spinner"></div>
+                    <p>正在分析用户画像...</p>
+                </div>
+            `;
+            
+            fetch('/get-profile')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    displayUserProfile(data.profile, data.conversation_count);
+                } else {
+                    profileContent.innerHTML = `
+                        <div class="profile-error">
+                            <p>无法获取用户画像</p>
+                            <p class="error-detail">${data.message}</p>
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                profileContent.innerHTML = `
+                    <div class="profile-error">
+                        <p>网络错误</p>
+                        <p class="error-detail">请检查网络连接后重试</p>
+                    </div>
+                `;
+            });
+        }
+
+        function displayUserProfile(profile, conversationCount) {
+            const profileContent = document.getElementById('profileContent');
+            
+            let html = `
+                <div class="profile-summary">
+                    <h4>📊 综合分析</h4>
+                    <p>${profile.summary}</p>
+                    <p class="conversation-count">基于 ${conversationCount} 条对话分析</p>
+                </div>
+            `;
+            
+            if (profile.health_concerns && profile.health_concerns.length > 0) {
+                html += `
+                    <div class="profile-section">
+                        <h4>⚠️ 健康关注点</h4>
+                        <div class="profile-tags">
+                            ${profile.health_concerns.map(item => `<span class="profile-tag concern">${item}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            if (profile.dietary_preferences && profile.dietary_preferences.length > 0) {
+                html += `
+                    <div class="profile-section">
+                        <h4>🍽️ 饮食偏好</h4>
+                        <div class="profile-tags">
+                            ${profile.dietary_preferences.map(item => `<span class="profile-tag preference">${item}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            if (profile.lifestyle_habits && profile.lifestyle_habits.length > 0) {
+                html += `
+                    <div class="profile-section">
+                        <h4>🏃 生活习惯</h4>
+                        <div class="profile-tags">
+                            ${profile.lifestyle_habits.map(item => `<span class="profile-tag lifestyle">${item}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            if (profile.health_goals && profile.health_goals.length > 0) {
+                html += `
+                    <div class="profile-section">
+                        <h4>🎯 健康目标</h4>
+                        <div class="profile-tags">
+                            ${profile.health_goals.map(item => `<span class="profile-tag goal">${item}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            profileContent.innerHTML = html;
+        }
+
+        function clearChatHistory() {
+            if (confirm('确定要清除所有对话历史和用户画像吗？此操作不可撤销。')) {
+                fetch('/clear-conversation', {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // 清空聊天界面
+                        const chatMessages = document.getElementById('chatMessages');
+                        chatMessages.innerHTML = `
+                            <div class="chat-message assistant">
+                                <div class="message-avatar">🤖</div>
+                                <div class="message-content">
+                                    <p>您好！我是您的AI营养助手。我可以帮您解答关于饮食、营养、健康生活方式的问题。请问有什么可以帮您的吗？</p>
+                                </div>
+                            </div>
+                        `;
+                        
+                        // 清空用户画像
+                        const profileContent = document.getElementById('profileContent');
+                        profileContent.innerHTML = `
+                            <div class="profile-empty">
+                                <p>开始与AI助手对话</p>
+                                <p>对话越多，用户画像越精准</p>
+                            </div>
+                        `;
+                        
+                        alert('对话历史已清除');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('清除失败，请稍后重试');
+                });
+            }
+        }
+
+        // ==================== 图片识别功能 ====================
+        let selectedImageFile = null;
+
+        // 初始化图片上传区域
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadArea = document.getElementById('uploadArea');
+            const imageInput = document.getElementById('imageInput');
+            
+            // 点击上传区域触发文件选择
+            uploadArea.addEventListener('click', function() {
+                imageInput.click();
+            });
+            
+            // 处理文件选择
+            imageInput.addEventListener('change', function(e) {
+                handleImageSelection(e.target.files);
+            });
+            
+            // 处理拖拽上传
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadArea.classList.add('drag-over');
+            });
+            
+            uploadArea.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                uploadArea.classList.remove('drag-over');
+            });
+            
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadArea.classList.remove('drag-over');
+                
+                if (e.dataTransfer.files.length > 0) {
+                    handleImageSelection(e.dataTransfer.files);
+                }
+            });
+        });
+
+        function handleImageSelection(files) {
+            if (files.length === 0) {
+                return;
+            }
+            
+            const file = files[0];
+            
+            // 检查文件类型
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/bmp'];
+            if (!allowedTypes.includes(file.type)) {
+                alert('请上传有效的图片文件（JPG、PNG、GIF、BMP）');
+                return;
+            }
+            
+            // 检查文件大小（5MB）
+            if (file.size > 5 * 1024 * 1024) {
+                alert('图片文件过大，请上传小于5MB的图片');
+                return;
+            }
+            
+            selectedImageFile = file;
+            
+            // 显示预览
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const previewImage = document.getElementById('previewImage');
+                previewImage.src = e.target.result;
+                
+                document.getElementById('uploadPlaceholder').style.display = 'none';
+                document.getElementById('imagePreview').style.display = 'flex';
+                
+                // 启用分析按钮
+                document.getElementById('analyzeImageBtn').disabled = false;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removePreviewImage() {
+            selectedImageFile = null;
+            document.getElementById('imagePreview').style.display = 'none';
+            document.getElementById('uploadPlaceholder').style.display = 'block';
+            document.getElementById('analyzeImageBtn').disabled = true;
+            document.getElementById('imageResultSection').style.display = 'none';
+            document.getElementById('imageInput').value = '';
+        }
+
+        function analyzeFoodImage() {
+            if (!selectedImageFile) {
+                alert('请先选择图片');
+                return;
+            }
+            
+            const analyzeBtn = document.getElementById('analyzeImageBtn');
+            const originalText = analyzeBtn.textContent;
+            analyzeBtn.textContent = '分析中...';
+            analyzeBtn.disabled = true;
+            
+            // 显示加载状态
+            const resultSection = document.getElementById('imageResultSection');
+            resultSection.style.display = 'block';
+            document.getElementById('imageResultContent').innerHTML = `
+                <div class="analysis-loading">
+                    <div class="spinner"></div>
+                    <p>AI正在分析图片，请稍候...</p>
+                </div>
+            `;
+            
+            // 创建FormData
+            const formData = new FormData();
+            formData.append('image', selectedImageFile);
+            
+            // 发送请求
+            fetch('/analyze-image', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    displayImageAnalysisResult(data.analysis);
+                } else {
+                    document.getElementById('imageResultContent').innerHTML = `
+                        <div class="analysis-error">
+                            <p>分析失败</p>
+                            <p class="error-detail">${data.message}</p>
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('imageResultContent').innerHTML = `
+                    <div class="analysis-error">
+                        <p>网络错误</p>
+                        <p class="error-detail">请检查网络连接后重试</p>
+                    </div>
+                `;
+            })
+            .finally(() => {
+                analyzeBtn.textContent = originalText;
+                analyzeBtn.disabled = false;
+            });
+        }
+
+        function displayImageAnalysisResult(analysis) {
+            const resultContent = document.getElementById('imageResultContent');
+            
+            // 根据健康评分确定颜色
+            let ratingColor = '#10b981'; // 绿色 - 健康
+            let ratingText = '健康';
+            if (analysis.health_rating <= 3) {
+                ratingColor = '#ef4444'; // 红色 - 不健康
+                ratingText = '不健康';
+            } else if (analysis.health_rating <= 6) {
+                ratingColor = '#f59e0b'; // 黄色 - 一般
+                ratingText = '一般';
+            }
+            
+            let html = `
+                <div class="result-header">
+                    <div class="food-info">
+                        <h4>${analysis.food_name}</h4>
+                        <span class="food-category">${analysis.food_category}</span>
+                    </div>
+                    <div class="health-rating" style="background: ${ratingColor}">
+                        <div class="rating-score">${analysis.health_rating}/10</div>
+                        <div class="rating-text">${ratingText}</div>
+                    </div>
+                </div>
+                
+                <div class="result-section">
+                    <h4>📋 健康评估</h4>
+                    <p>${analysis.health_assessment}</p>
+                </div>
+                
+                <div class="result-section nutrition-section">
+                    <h4>📊 营养信息</h4>
+                    <div class="nutrition-grid">
+            `;
+            
+            // 添加营养信息
+            if (analysis.nutrition_info) {
+                const nutrition = analysis.nutrition_info;
+                if (nutrition.estimated_calories) {
+                    html += `
+                        <div class="nutrition-item">
+                            <div class="nutrition-label">热量</div>
+                            <div class="nutrition-value">${nutrition.estimated_calories}</div>
+                        </div>
+                    `;
+                }
+                if (nutrition.protein) {
+                    html += `
+                        <div class="nutrition-item">
+                            <div class="nutrition-label">蛋白质</div>
+                            <div class="nutrition-value">${nutrition.protein}</div>
+                        </div>
+                    `;
+                }
+                if (nutrition.carbohydrates) {
+                    html += `
+                        <div class="nutrition-item">
+                            <div class="nutrition-label">碳水化合物</div>
+                            <div class="nutrition-value">${nutrition.carbohydrates}</div>
+                        </div>
+                    `;
+                }
+                if (nutrition.fat) {
+                    html += `
+                        <div class="nutrition-item">
+                            <div class="nutrition-label">脂肪</div>
+                            <div class="nutrition-value">${nutrition.fat}</div>
+                        </div>
+                    `;
+                }
+                if (nutrition.fiber) {
+                    html += `
+                        <div class="nutrition-item">
+                            <div class="nutrition-label">膳食纤维</div>
+                            <div class="nutrition-value">${nutrition.fiber}</div>
+                        </div>
+                    `;
+                }
+                if (nutrition.sugar) {
+                    html += `
+                        <div class="nutrition-item">
+                            <div class="nutrition-label">糖分</div>
+                            <div class="nutrition-value">${nutrition.sugar}</div>
+                        </div>
+                    `;
+                }
+            }
+            
+            html += `</div></div>`;
+            
+            // 添加主要营养素
+            if (analysis.key_nutrients && analysis.key_nutrients.length > 0) {
+                html += `
+                    <div class="result-section">
+                        <h4>🔑 主要营养素</h4>
+                        <div class="nutrient-tags">
+                            ${analysis.key_nutrients.map(n => `<span class="nutrient-tag">${n}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // 添加建议
+            if (analysis.recommendations) {
+                html += `
+                    <div class="result-section recommendation-section">
+                        <h4>💡 食用建议</h4>
+                        <p>${analysis.recommendations}</p>
+                    </div>
+                `;
+            }
+            
+            // 添加警告
+            if (analysis.warnings) {
+                html += `
+                    <div class="result-section warning-section">
+                        <h4>⚠️ 注意事项</h4>
+                        <p>${analysis.warnings}</p>
+                    </div>
+                `;
+            }
+            
+            resultContent.innerHTML = html;
+        }
     </script>
 </body>
 </html>

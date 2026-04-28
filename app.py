@@ -1,12 +1,19 @@
 import os
 import json
-from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
+import base64
+from io import BytesIO
+from flask import Flask, render_template, request, redirect, url_for, flash, jsonify, session
 from dotenv import load_dotenv
 
 load_dotenv()
 
 app = Flask(__name__)
 app.secret_key = os.urandom(24)
+app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max file size
+app.config['SESSION_TYPE'] = 'filesystem'
+app.config['SESSION_PERMANENT'] = False  # Session 关闭浏览器后自动清除
+
+MAX_CONVERSATION_HISTORY = 50  # 最大对话历史记录数
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 SVG_PATH = os.path.join(BASE_DIR, 'static', 'svg', 'human-body.svg')
@@ -647,6 +654,687 @@ def get_demo_organ_analysis(organ_id, organ_name, user_info, organ_basic):
         "personalized_advice": personalized_advice,
         "dietary_recommendations": dietary_recommendations,
         "lifestyle_tips": lifestyle_tips
+    }
+
+
+# ==================== 对话历史和用户画像功能 ====================
+
+def init_conversation():
+    """初始化对话历史"""
+    if 'conversation_history' not in session:
+        session['conversation_history'] = []
+        session['user_profile'] = {
+            "health_concerns": [],
+            "dietary_preferences": [],
+            "lifestyle_habits": [],
+            "health_goals": [],
+            "summary": "尚未有足够的对话信息生成用户画像"
+        }
+        session.modified = True
+
+
+def add_conversation_message(role, content):
+    """添加对话消息到历史记录"""
+    init_conversation()
+    
+    conversation_history = session['conversation_history']
+    conversation_history.append({
+        "role": role,
+        "content": content,
+        "timestamp": str(os.times()[4])  # 使用时间戳
+    })
+    
+    # 限制对话历史长度
+    if len(conversation_history) > MAX_CONVERSATION_HISTORY:
+        conversation_history = conversation_history[-MAX_CONVERSATION_HISTORY:]
+    
+    session['conversation_history'] = conversation_history
+    session.modified = True
+
+
+def generate_user_profile():
+    """根据对话历史生成用户画像"""
+    init_conversation()
+    
+    conversation_history = session.get('conversation_history', [])
+    
+    if len(conversation_history) < 3:
+        return {
+            "success": True,
+            "profile": {
+                "health_concerns": [],
+                "dietary_preferences": [],
+                "lifestyle_habits": [],
+                "health_goals": [],
+                "summary": "对话信息不足，请继续与AI助手交流以生成更准确的用户画像"
+            }
+        }
+    
+    # 构建对话历史文本
+    conversation_text = ""
+    for msg in conversation_history:
+        role = "用户" if msg['role'] == 'user' else "AI助手"
+        conversation_text += f"{role}: {msg['content']}\n"
+    
+    if client and OPENAI_API_KEY:
+        return call_llm_for_user_profile(conversation_text)
+    else:
+        return get_demo_user_profile(conversation_text)
+
+
+def call_llm_for_user_profile(conversation_text):
+    """调用大模型分析对话历史生成用户画像"""
+    prompt = f"""你是一位专业的健康顾问和营养师。请分析以下用户与AI助手的对话历史，提取用户的健康相关信息，并生成一个详细的用户画像。
+
+对话历史：
+{conversation_text}
+
+请按以下JSON格式返回用户画像：
+{{
+    "health_concerns": ["列出用户提到的健康问题或担忧，如：高血压、糖尿病、关节疼痛等"],
+    "dietary_preferences": ["列出用户的饮食偏好，如：素食、喜欢辛辣食物、对某些食物过敏等"],
+    "lifestyle_habits": ["列出用户的生活习惯，如：运动频率、睡眠情况、吸烟饮酒等"],
+    "health_goals": ["列出用户的健康目标，如：减重、增肌、改善睡眠等"],
+    "summary": "用一段简洁的文字综合描述这个用户的整体健康状况、主要关注点和需求"
+}}
+
+请确保返回的是有效的JSON格式，不要包含任何其他文字。"""
+
+    try:
+        response = client.chat.completions.create(
+            model=MODEL,
+            messages=[
+                {"role": "system", "content": "你是一位专业的健康顾问，擅长从对话中提取用户的健康相关信息。请始终用中文回答。"},
+                {"role": "user", "content": prompt}
+            ],
+            temperature=0.5,
+            max_tokens=2000
+        )
+
+        result = response.choices[0].message.content
+        
+        json_start = result.find('{')
+        json_end = result.rfind('}') + 1
+        if json_start != -1 and json_end > json_start:
+            result = result[json_start:json_end]
+        
+        profile = json.loads(result)
+        
+        # 更新session中的用户画像
+        session['user_profile'] = profile
+        session.modified = True
+        
+        return {
+            "success": True,
+            "profile": profile
+        }
+    except Exception as e:
+        print(f"用户画像生成错误: {e}，使用演示模式")
+        return get_demo_user_profile(conversation_text)
+
+
+def get_demo_user_profile(conversation_text):
+    """生成演示用户画像"""
+    # 简单的关键词匹配
+    health_concerns = []
+    dietary_preferences = []
+    lifestyle_habits = []
+    health_goals = []
+    
+    # 检查常见关键词
+    text_lower = conversation_text.lower()
+    
+    if '高血压' in text_lower or '血压高' in text_lower:
+        health_concerns.append("高血压")
+    if '糖尿病' in text_lower or '血糖高' in text_lower:
+        health_concerns.append("糖尿病")
+    if '关节' in text_lower or '膝盖' in text_lower or '腰' in text_lower:
+        health_concerns.append("关节问题")
+    if '睡眠' in text_lower or '失眠' in text_lower:
+        health_concerns.append("睡眠问题")
+    if '过敏' in text_lower:
+        health_concerns.append("食物过敏")
+    
+    if '素食' in text_lower:
+        dietary_preferences.append("素食主义")
+    if '辣' in text_lower:
+        dietary_preferences.append("喜欢辛辣食物")
+    if '海鲜' in text_lower:
+        dietary_preferences.append("喜欢海鲜")
+    if '水果' in text_lower:
+        dietary_preferences.append("喜欢水果")
+    
+    if '运动' in text_lower or '锻炼' in text_lower or '健身' in text_lower:
+        lifestyle_habits.append("有运动习惯")
+    if '熬夜' in text_lower or '晚睡' in text_lower:
+        lifestyle_habits.append("经常熬夜")
+    if '烟' in text_lower:
+        lifestyle_habits.append("吸烟")
+    if '酒' in text_lower:
+        lifestyle_habits.append("饮酒")
+    
+    if '减重' in text_lower or '减肥' in text_lower or '瘦' in text_lower:
+        health_goals.append("减轻体重")
+    if '增肌' in text_lower or '肌肉' in text_lower:
+        health_goals.append("增加肌肉")
+    if '健康' in text_lower:
+        health_goals.append("保持健康")
+    
+    # 默认值
+    if not health_concerns:
+        health_concerns = ["暂无明显健康问题"]
+    if not dietary_preferences:
+        dietary_preferences = ["暂无特殊饮食偏好"]
+    if not lifestyle_habits:
+        lifestyle_habits = ["生活习惯一般，需要更多信息"]
+    if not health_goals:
+        health_goals = ["保持健康生活方式"]
+    
+    summary = "根据对话历史分析，该用户整体健康状况良好，暂无明显的严重健康问题。建议继续保持均衡饮食和规律运动，定期关注身体健康状况。"
+    
+    profile = {
+        "health_concerns": health_concerns,
+        "dietary_preferences": dietary_preferences,
+        "lifestyle_habits": lifestyle_habits,
+        "health_goals": health_goals,
+        "summary": summary
+    }
+    
+    # 更新session中的用户画像
+    session['user_profile'] = profile
+    session.modified = True
+    
+    return {
+        "success": True,
+        "profile": profile
+    }
+
+
+@app.route('/chat', methods=['POST'])
+def chat():
+    """处理用户聊天请求"""
+    try:
+        data = request.get_json()
+        user_message = data.get('message', '').strip()
+        
+        if not user_message:
+            return jsonify({
+                'success': False,
+                'message': '请输入消息'
+            }), 400
+        
+        init_conversation()
+        
+        # 添加用户消息到历史
+        add_conversation_message('user', user_message)
+        
+        # 获取对话历史
+        conversation_history = session.get('conversation_history', [])
+        
+        # 生成AI回复
+        if client and OPENAI_API_KEY:
+            ai_response = call_llm_for_chat(conversation_history, user_message)
+        else:
+            ai_response = get_demo_chat_response(user_message)
+        
+        # 添加AI回复到历史
+        add_conversation_message('assistant', ai_response)
+        
+        return jsonify({
+            'success': True,
+            'response': ai_response,
+            'conversation_count': len(conversation_history)
+        })
+        
+    except Exception as e:
+        print(f"聊天处理错误: {e}")
+        return jsonify({
+            'success': False,
+            'message': str(e)
+        }), 500
+
+
+def call_llm_for_chat(conversation_history, user_message):
+    """调用大模型进行聊天"""
+    # 构建消息列表
+    messages = [
+        {"role": "system", "content": "你是一位专业的营养师和健康顾问，擅长解答关于饮食、营养、健康生活方式的问题。请用友好、专业的语气回答用户的问题。请始终用中文回答。"}
+    ]
+    
+    # 添加历史对话（只保留最近的10条）
+    recent_history = conversation_history[-10:] if len(conversation_history) > 10 else conversation_history
+    for msg in recent_history:
+        messages.append({
+            "role": msg['role'],
+            "content": msg['content']
+        })
+    
+    try:
+        response = client.chat.completions.create(
+            model=MODEL,
+            messages=messages,
+            temperature=0.7,
+            max_tokens=1000
+        )
+        
+        return response.choices[0].message.content
+    except Exception as e:
+        print(f"聊天API调用错误: {e}，使用演示模式")
+        return get_demo_chat_response(user_message)
+
+
+def get_demo_chat_response(user_message):
+    """生成演示聊天回复"""
+    responses = [
+        "感谢您的提问！作为您的健康顾问，我很乐意为您提供帮助。关于您的问题，建议您保持均衡饮食，多吃新鲜蔬菜水果，适量运动，保持良好的睡眠习惯。",
+        "这是一个很好的问题！在健康饮食方面，我建议您遵循以下原则：食物多样，谷类为主；多吃蔬果、奶类、大豆；适量吃鱼、禽、蛋、瘦肉；少盐少油，控糖限酒。",
+        "非常感谢您的咨询！根据您的问题，我建议您关注以下几点：保持规律的饮食习惯，每天吃早餐；控制每餐的分量，避免暴饮暴食；多喝水，少喝含糖饮料；适量运动，保持健康体重。",
+        "您好！关于健康生活方式，我有以下建议：每天至少运动30分钟；保证7-8小时的睡眠；学会管理压力，保持心情愉悦；定期体检，及时发现健康问题。",
+        "这是一个很重要的话题！在营养方面，您需要注意：蛋白质是身体的重要组成部分，建议每天摄入足够的优质蛋白；碳水化合物是能量的主要来源，建议选择全谷物；脂肪也是必需的，但要选择健康的脂肪来源。"
+    ]
+    
+    import random
+    return random.choice(responses)
+
+
+@app.route('/get-profile', methods=['GET'])
+def get_profile():
+    """获取当前用户画像"""
+    try:
+        init_conversation()
+        
+        # 尝试更新用户画像
+        profile_result = generate_user_profile()
+        
+        if profile_result['success']:
+            return jsonify({
+                'success': True,
+                'profile': profile_result['profile'],
+                'conversation_count': len(session.get('conversation_history', []))
+            })
+        else:
+            return jsonify({
+                'success': False,
+                'message': '无法生成用户画像'
+            }), 500
+            
+    except Exception as e:
+        print(f"获取用户画像错误: {e}")
+        return jsonify({
+            'success': False,
+            'message': str(e)
+        }), 500
+
+
+@app.route('/clear-conversation', methods=['POST'])
+def clear_conversation():
+    """清除对话历史和用户画像"""
+    try:
+        if 'conversation_history' in session:
+            session.pop('conversation_history')
+        if 'user_profile' in session:
+            session.pop('user_profile')
+        session.modified = True
+        
+        return jsonify({
+            'success': True,
+            'message': '对话历史已清除'
+        })
+    except Exception as e:
+        print(f"清除对话错误: {e}")
+        return jsonify({
+            'success': False,
+            'message': str(e)
+        }), 500
+
+
+# ==================== 图片识别功能 ====================
+
+@app.route('/analyze-image', methods=['POST'])
+def analyze_image():
+    """分析上传的图片，识别食物并判断健康程度和营养价值"""
+    try:
+        if 'image' not in request.files:
+            return jsonify({
+                'success': False,
+                'message': '没有上传图片'
+            }), 400
+        
+        image_file = request.files['image']
+        
+        if image_file.filename == '':
+            return jsonify({
+                'success': False,
+                'message': '没有选择文件'
+            }), 400
+        
+        # 检查文件类型
+        allowed_extensions = {'png', 'jpg', 'jpeg', 'gif', 'bmp'}
+        if '.' not in image_file.filename or \
+           image_file.filename.rsplit('.', 1)[1].lower() not in allowed_extensions:
+            return jsonify({
+                'success': False,
+                'message': '不支持的文件格式，请上传图片文件（PNG、JPG、JPEG、GIF、BMP）'
+            }), 400
+        
+        # 读取图片内容
+        image_bytes = image_file.read()
+        
+        # 检查图片大小（限制为5MB）
+        if len(image_bytes) > 5 * 1024 * 1024:
+            return jsonify({
+                'success': False,
+                'message': '图片文件过大，请上传小于5MB的图片'
+            }), 400
+        
+        # 尝试使用PIL验证图片
+        try:
+            from PIL import Image
+            image = Image.open(BytesIO(image_bytes))
+            image.verify()  # 验证图片完整性
+        except Exception as e:
+            return jsonify({
+                'success': False,
+                'message': f'图片文件损坏或格式不正确: {str(e)}'
+            }), 400
+        
+        # 转换为base64
+        base64_image = base64.b64encode(image_bytes).decode('utf-8')
+        
+        # 调用API分析图片
+        if client and OPENAI_API_KEY:
+            result = call_vision_api(base64_image, image_file.filename)
+        else:
+            result = get_demo_image_analysis(image_file.filename)
+        
+        return jsonify(result)
+        
+    except Exception as e:
+        print(f"图片分析错误: {e}")
+        return jsonify({
+            'success': False,
+            'message': str(e)
+        }), 500
+
+
+def call_vision_api(base64_image, filename):
+    """调用视觉模型分析图片"""
+    try:
+        # 检查是否支持视觉模型
+        # 这里我们尝试使用gpt-4o或gpt-4-turbo等支持视觉的模型
+        vision_models = ['gpt-4o', 'gpt-4-turbo', 'gpt-4-vision-preview', 'claude-3-opus', 'claude-3-sonnet']
+        
+        # 优先尝试配置的模型，如果不支持视觉则使用演示模式
+        try:
+            # 构建消息，包含图片
+            messages = [
+                {
+                    "role": "system",
+                    "content": "你是一位专业的营养师和食品专家。请分析图片中的食物，识别食物种类，判断其健康程度，并估算其营养价值（热量、蛋白质、碳水化合物、脂肪等）。请始终用中文回答。"
+                },
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": """请分析这张图片中的食物，按以下JSON格式返回分析结果：
+{
+    "food_name": "识别到的食物名称",
+    "food_category": "食物类别（如：主食、肉类、蔬菜、水果、甜点、饮料等）",
+    "health_rating": "健康程度评分（1-10分，10分最健康）",
+    "health_assessment": "健康程度的详细评价，说明为什么健康或不健康",
+    "nutrition_info": {
+        "estimated_calories": "估算的热量（单位：大卡/100克或每份）",
+        "protein": "蛋白质含量（单位：克/100克或每份）",
+        "carbohydrates": "碳水化合物含量（单位：克/100克或每份）",
+        "fat": "脂肪含量（单位：克/100克或每份）",
+        "fiber": "膳食纤维含量（单位：克/100克或每份）",
+        "sugar": "糖分含量（单位：克/100克或每份）"
+    },
+    "key_nutrients": ["主要营养素列表"],
+    "recommendations": "关于这种食物的食用建议，如：适合什么人群、食用量建议、搭配建议等",
+    "warnings": "需要注意的事项，如：过敏风险、不适合人群等"
+}
+
+请确保返回的是有效的JSON格式，不要包含任何其他文字。"""
+                        },
+                        {
+                            "type": "image_url",
+                            "image_url": {
+                                "url": f"data:image/jpeg;base64,{base64_image}"
+                            }
+                        }
+                    ]
+                }
+            ]
+            
+            response = client.chat.completions.create(
+                model=MODEL,
+                messages=messages,
+                temperature=0.5,
+                max_tokens=2000
+            )
+            
+            result = response.choices[0].message.content
+            
+            # 提取JSON
+            json_start = result.find('{')
+            json_end = result.rfind('}') + 1
+            if json_start != -1 and json_end > json_start:
+                result = result[json_start:json_end]
+            
+            analysis = json.loads(result)
+            
+            return {
+                "success": True,
+                "analysis": analysis
+            }
+            
+        except Exception as e:
+            print(f"视觉API调用错误: {e}，使用演示模式")
+            return get_demo_image_analysis(filename)
+            
+    except Exception as e:
+        print(f"图片分析错误: {e}")
+        return get_demo_image_analysis(filename)
+
+
+def get_demo_image_analysis(filename):
+    """生成演示图片分析结果"""
+    # 根据文件名猜测食物类型
+    filename_lower = filename.lower()
+    
+    demo_analyses = {
+        # 水果类
+        "apple": {
+            "food_name": "苹果",
+            "food_category": "水果",
+            "health_rating": 9,
+            "health_assessment": "苹果是非常健康的水果，富含膳食纤维、维生素C和多种抗氧化物质。热量低，营养密度高，适合各类人群食用。",
+            "nutrition_info": {
+                "estimated_calories": "约52大卡/100克",
+                "protein": "约0.3克/100克",
+                "carbohydrates": "约14克/100克",
+                "fat": "约0.2克/100克",
+                "fiber": "约2.4克/100克",
+                "sugar": "约10克/100克"
+            },
+            "key_nutrients": ["膳食纤维", "维生素C", "钾", "抗氧化物质", "果胶"],
+            "recommendations": "建议每天食用1-2个苹果，可以作为早餐、加餐或餐后水果。带皮食用可获得更多膳食纤维和抗氧化物质。适合糖尿病患者适量食用（需计入总碳水化合物）。",
+            "warnings": "苹果籽含有微量氰化物，建议不要食用。对苹果过敏者应避免食用。"
+        },
+        "banana": {
+            "food_name": "香蕉",
+            "food_category": "水果",
+            "health_rating": 8,
+            "health_assessment": "香蕉是营养丰富的水果，富含钾、维生素B6和膳食纤维。热量适中，升糖指数中等，是很好的能量来源。",
+            "nutrition_info": {
+                "estimated_calories": "约89大卡/100克",
+                "protein": "约1.1克/100克",
+                "carbohydrates": "约23克/100克",
+                "fat": "约0.3克/100克",
+                "fiber": "约2.6克/100克",
+                "sugar": "约12克/100克"
+            },
+            "key_nutrients": ["钾", "维生素B6", "维生素C", "膳食纤维", "镁"],
+            "recommendations": "香蕉是运动前后的理想能量来源。成熟的香蕉更容易消化。建议每天食用1-2根。",
+            "warnings": "糖尿病患者需注意控制食用量，因为香蕉含糖量较高。未成熟的香蕉含有较多抗性淀粉，可能引起肠胃不适。"
+        },
+        # 蔬菜类
+        "broccoli": {
+            "food_name": "西兰花",
+            "food_category": "蔬菜",
+            "health_rating": 10,
+            "health_assessment": "西兰花是营养密度极高的蔬菜，富含维生素C、维生素K、叶酸和多种抗癌物质。热量极低，是健康饮食的绝佳选择。",
+            "nutrition_info": {
+                "estimated_calories": "约34大卡/100克",
+                "protein": "约2.8克/100克",
+                "carbohydrates": "约7克/100克",
+                "fat": "约0.4克/100克",
+                "fiber": "约2.6克/100克",
+                "sugar": "约1.7克/100克"
+            },
+            "key_nutrients": ["维生素C", "维生素K", "叶酸", "膳食纤维", "硫代葡萄糖苷", "抗氧化物质"],
+            "recommendations": "建议每周食用3-5次西兰花。烹饪方式建议清蒸或快炒，避免长时间煮制以保留营养。可以搭配大蒜、橄榄油等增强风味和营养价值。",
+            "warnings": "甲状腺功能低下者应适量食用，因为西兰花含有致甲状腺肿物质。对十字花科蔬菜过敏者应避免食用。"
+        },
+        "spinach": {
+            "food_name": "菠菜",
+            "food_category": "蔬菜",
+            "health_rating": 9,
+            "health_assessment": "菠菜是营养丰富的绿叶蔬菜，富含铁、钙、叶酸、维生素A和维生素K。热量低，营养密度高，对眼睛健康和骨骼健康有益。",
+            "nutrition_info": {
+                "estimated_calories": "约23大卡/100克",
+                "protein": "约2.9克/100克",
+                "carbohydrates": "约3.6克/100克",
+                "fat": "约0.4克/100克",
+                "fiber": "约2.2克/100克",
+                "sugar": "约0.4克/100克"
+            },
+            "key_nutrients": ["铁", "钙", "叶酸", "维生素A", "维生素K", "维生素C", "镁"],
+            "recommendations": "建议经常食用菠菜，可以做沙拉、炒菜、煮汤等。与富含维生素C的食物（如番茄、柠檬）一起食用，可以提高铁的吸收率。",
+            "warnings": "菠菜含有草酸，肾结石患者应适量食用。建议烹饪前焯水以减少草酸含量。服用血液稀释药物者应咨询医生后食用。"
+        },
+        # 肉类
+        "chicken": {
+            "food_name": "鸡胸肉",
+            "food_category": "肉类",
+            "health_rating": 8,
+            "health_assessment": "鸡胸肉是优质蛋白质的极佳来源，脂肪含量低，尤其是饱和脂肪。适合需要控制体重或增肌的人群。",
+            "nutrition_info": {
+                "estimated_calories": "约165大卡/100克（生）",
+                "protein": "约31克/100克",
+                "carbohydrates": "约0克/100克",
+                "fat": "约3.6克/100克",
+                "fiber": "约0克/100克",
+                "sugar": "约0克/100克"
+            },
+            "key_nutrients": ["优质蛋白质", "维生素B6", "烟酸", "磷", "硒"],
+            "recommendations": "鸡胸肉是健身人士的理想选择。建议采用烤、蒸、煮等健康烹饪方式，避免油炸。每餐建议食用100-150克。",
+            "warnings": "鸡肉可能携带沙门氏菌，建议充分烹饪至中心温度达到75°C以上。购买时选择新鲜或冷冻的优质鸡肉。"
+        },
+        "fish": {
+            "food_name": "三文鱼/深海鱼",
+            "food_category": "海鲜/肉类",
+            "health_rating": 9,
+            "health_assessment": "深海鱼类如三文鱼富含Omega-3脂肪酸，对心血管健康、大脑健康和抗炎都非常有益。是优质蛋白质的重要来源。",
+            "nutrition_info": {
+                "estimated_calories": "约208大卡/100克",
+                "protein": "约20克/100克",
+                "carbohydrates": "约0克/100克",
+                "fat": "约13克/100克",
+                "fiber": "约0克/100克",
+                "sugar": "约0克/100克"
+            },
+            "key_nutrients": ["Omega-3脂肪酸", "优质蛋白质", "维生素D", "维生素B12", "硒", "钾"],
+            "recommendations": "建议每周食用2-3次深海鱼类，每次约100克。烹饪方式推荐清蒸、烤制或生吃（确保新鲜）。",
+            "warnings": "孕妇和哺乳期妇女应避免食用大型掠食性鱼类（如鲨鱼、剑鱼），因为可能含汞量较高。对海鲜过敏者应避免食用。"
+        },
+        # 主食类
+        "rice": {
+            "food_name": "米饭",
+            "food_category": "主食",
+            "health_rating": 6,
+            "health_assessment": "白米饭是主要的能量来源，但精制程度高，膳食纤维和营养素流失较多。升糖指数较高，过量食用可能影响血糖控制。",
+            "nutrition_info": {
+                "estimated_calories": "约130大卡/100克（煮熟）",
+                "protein": "约2.7克/100克",
+                "carbohydrates": "约28克/100克",
+                "fat": "约0.3克/100克",
+                "fiber": "约0.4克/100克",
+                "sugar": "约0克/100克"
+            },
+            "key_nutrients": ["碳水化合物", "B族维生素", "少量矿物质"],
+            "recommendations": "建议将部分白米替换为糙米、全麦或其他全谷物。每餐建议食用量控制在1-2小碗（约150-300克熟重）。搭配蔬菜和蛋白质一起食用可以降低升糖反应。",
+            "warnings": "糖尿病患者应严格控制白米饭的食用量。建议选择低GI（升糖指数）的主食替代或搭配食用。"
+        },
+        # 甜点/快餐类
+        "burger": {
+            "food_name": "汉堡",
+            "food_category": "快餐/加工食品",
+            "health_rating": 3,
+            "health_assessment": "汉堡通常热量高、脂肪含量高（尤其是饱和脂肪和反式脂肪）、钠含量高，而膳食纤维、维生素和矿物质含量较低。经常食用可能增加肥胖、心血管疾病等风险。",
+            "nutrition_info": {
+                "estimated_calories": "约500-800大卡/个",
+                "protein": "约20-30克/个",
+                "carbohydrates": "约40-60克/个",
+                "fat": "约25-45克/个",
+                "fiber": "约2-5克/个",
+                "sugar": "约5-10克/个"
+            },
+            "key_nutrients": ["蛋白质", "铁", "但热量和脂肪过高"],
+            "recommendations": "汉堡属于高热量快餐，建议尽量减少食用频率（每月不超过2-3次）。如果食用，可以选择去掉部分酱料、搭配蔬菜沙拉、去掉一片面包来降低热量。",
+            "warnings": "汉堡通常含有高钠、高脂肪，高血压、高血脂、心血管疾病患者应特别注意。儿童和青少年应避免经常食用。"
+        },
+        "fries": {
+            "food_name": "薯条",
+            "food_category": "快餐/零食",
+            "health_rating": 2,
+            "health_assessment": "薯条经过高温油炸，热量极高，含有大量脂肪（可能是反式脂肪），并且在高温油炸过程中可能产生有害物质（如丙烯酰胺）。营养价值低，属于典型的垃圾食品。",
+            "nutrition_info": {
+                "estimated_calories": "约312大卡/100克",
+                "protein": "约3.4克/100克",
+                "carbohydrates": "约42克/100克",
+                "fat": "约15克/100克",
+                "fiber": "约3.8克/100克",
+                "sugar": "约0.3克/100克"
+            },
+            "key_nutrients": ["碳水化合物", "少量钾"],
+            "recommendations": "建议尽量避免食用薯条。如果想吃土豆，可以选择烤土豆、蒸土豆或煮土豆等健康烹饪方式。",
+            "warnings": "高温油炸的薯条可能含有致癌物质丙烯酰胺。经常食用会显著增加肥胖、心血管疾病、糖尿病等慢性疾病的风险。"
+        }
+    }
+    
+    # 默认分析
+    default_analysis = {
+        "food_name": "未明确识别的食物",
+        "food_category": "混合食物/未分类",
+        "health_rating": 5,
+        "health_assessment": "由于图片分析功能在演示模式下运行，无法准确识别具体食物。请确保上传清晰的食物图片，并配置支持视觉识别的AI模型以获得准确的分析结果。",
+        "nutrition_info": {
+            "estimated_calories": "无法估算",
+            "protein": "无法估算",
+            "carbohydrates": "无法估算",
+            "fat": "无法估算",
+            "fiber": "无法估算",
+            "sugar": "无法估算"
+        },
+        "key_nutrients": ["无法识别"],
+        "recommendations": "建议使用支持视觉识别的AI模型（如GPT-4o）以获得准确的食物识别和营养分析。",
+        "warnings": "演示模式下的分析仅供参考，不构成专业建议。"
+    }
+    
+    # 尝试匹配关键词
+    for keyword, analysis in demo_analyses.items():
+        if keyword in filename_lower:
+            return {
+                "success": True,
+                "analysis": analysis
+            }
+    
+    return {
+        "success": True,
+        "analysis": default_analysis
     }
 
 
