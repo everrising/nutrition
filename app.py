@@ -262,6 +262,9 @@ FOOD_LINKS = {
 
 OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
 MODEL = os.getenv('OPENAI_MODEL', 'gpt-3.5-turbo')
+VISION_MODEL = os.getenv('OPENAI_VISION_MODEL', 'gpt-4o')
+
+VISION_MODELS = ['gpt-4o', 'gpt-4-turbo', 'gpt-4-vision-preview', 'claude-3-opus', 'claude-3-sonnet']
 
 client = None
 if OPENAI_API_KEY:
@@ -1057,27 +1060,55 @@ def analyze_image():
         }), 500
 
 
+def is_vision_model(model_name):
+    """检查模型是否支持视觉功能"""
+    if not model_name:
+        return False
+    model_lower = model_name.lower()
+    for vm in VISION_MODELS:
+        if vm in model_lower:
+            return True
+    return False
+
+
 def call_vision_api(base64_image, filename):
     """调用视觉模型分析图片"""
+    if not client or not OPENAI_API_KEY:
+        print("OpenAI客户端未初始化，使用演示模式")
+        return get_demo_image_analysis(filename)
+    
+    # 确定要使用的视觉模型
+    use_vision_model = None
+    
+    # 首先检查配置的VISION_MODEL是否支持视觉
+    if VISION_MODEL and is_vision_model(VISION_MODEL):
+        use_vision_model = VISION_MODEL
+        print(f"使用配置的视觉模型: {use_vision_model}")
+    # 然后检查默认的MODEL是否支持视觉
+    elif MODEL and is_vision_model(MODEL):
+        use_vision_model = MODEL
+        print(f"使用默认模型（支持视觉）: {use_vision_model}")
+    else:
+        # 没有支持视觉的模型，使用演示模式
+        print(f"警告: 当前配置的模型不支持视觉功能")
+        print(f"  - 普通模型: {MODEL}")
+        print(f"  - 视觉模型: {VISION_MODEL}")
+        print("请在.env文件中配置支持视觉的模型（如gpt-4o），或使用演示模式")
+        return get_demo_image_analysis(filename)
+    
     try:
-        # 检查是否支持视觉模型
-        # 这里我们尝试使用gpt-4o或gpt-4-turbo等支持视觉的模型
-        vision_models = ['gpt-4o', 'gpt-4-turbo', 'gpt-4-vision-preview', 'claude-3-opus', 'claude-3-sonnet']
-        
-        # 优先尝试配置的模型，如果不支持视觉则使用演示模式
-        try:
-            # 构建消息，包含图片
-            messages = [
-                {
-                    "role": "system",
-                    "content": "你是一位专业的营养师和食品专家。请分析图片中的食物，识别食物种类，判断其健康程度，并估算其营养价值（热量、蛋白质、碳水化合物、脂肪等）。请始终用中文回答。"
-                },
-                {
-                    "role": "user",
-                    "content": [
-                        {
-                            "type": "text",
-                            "text": """请分析这张图片中的食物，按以下JSON格式返回分析结果：
+        # 构建消息，包含图片
+        messages = [
+            {
+                "role": "system",
+                "content": "你是一位专业的营养师和食品专家。请分析图片中的食物，识别食物种类，判断其健康程度，并估算其营养价值（热量、蛋白质、碳水化合物、脂肪等）。请始终用中文回答。"
+            },
+            {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": """请分析这张图片中的食物，按以下JSON格式返回分析结果：
 {
     "food_name": "识别到的食物名称",
     "food_category": "食物类别（如：主食、肉类、蔬菜、水果、甜点、饮料等）",
@@ -1097,45 +1128,43 @@ def call_vision_api(base64_image, filename):
 }
 
 请确保返回的是有效的JSON格式，不要包含任何其他文字。"""
-                        },
-                        {
-                            "type": "image_url",
-                            "image_url": {
-                                "url": f"data:image/jpeg;base64,{base64_image}"
-                            }
+                    },
+                    {
+                        "type": "image_url",
+                        "image_url": {
+                            "url": f"data:image/jpeg;base64,{base64_image}"
                         }
-                    ]
-                }
-            ]
-            
-            response = client.chat.completions.create(
-                model=MODEL,
-                messages=messages,
-                temperature=0.5,
-                max_tokens=2000
-            )
-            
-            result = response.choices[0].message.content
-            
-            # 提取JSON
-            json_start = result.find('{')
-            json_end = result.rfind('}') + 1
-            if json_start != -1 and json_end > json_start:
-                result = result[json_start:json_end]
-            
-            analysis = json.loads(result)
-            
-            return {
-                "success": True,
-                "analysis": analysis
+                    }
+                ]
             }
-            
-        except Exception as e:
-            print(f"视觉API调用错误: {e}，使用演示模式")
-            return get_demo_image_analysis(filename)
-            
+        ]
+        
+        print(f"正在调用视觉模型 {use_vision_model} 分析图片...")
+        response = client.chat.completions.create(
+            model=use_vision_model,
+            messages=messages,
+            temperature=0.5,
+            max_tokens=2000
+        )
+        
+        result = response.choices[0].message.content
+        
+        # 提取JSON
+        json_start = result.find('{')
+        json_end = result.rfind('}') + 1
+        if json_start != -1 and json_end > json_start:
+            result = result[json_start:json_end]
+        
+        analysis = json.loads(result)
+        
+        print("图片分析成功")
+        return {
+            "success": True,
+            "analysis": analysis
+        }
+        
     except Exception as e:
-        print(f"图片分析错误: {e}")
+        print(f"视觉API调用错误: {e}，使用演示模式")
         return get_demo_image_analysis(filename)
 
 
@@ -1344,9 +1373,18 @@ if __name__ == '__main__':
     print("=" * 50)
     if OPENAI_API_KEY and client:
         print("OpenAI API密钥已配置，将使用真实AI分析")
+        print(f"  - 文本分析模型: {MODEL}")
+        print(f"  - 图片分析模型: {VISION_MODEL}")
+        if is_vision_model(VISION_MODEL):
+            print("  ✓ 图片分析模型已配置，支持食物图片识别")
+        else:
+            print("  ⚠ 图片分析模型不支持视觉功能，图片识别将使用演示模式")
+            print("    请在.env文件中配置 OPENAI_VISION_MODEL=gpt-4o 以启用真实图片分析")
     else:
         print("演示模式 - 未配置OpenAI API密钥")
-        print("   如需使用真实AI分析，请在.env文件中配置OPENAI_API_KEY")
+        print("   如需使用真实AI分析，请在.env文件中配置：")
+        print("   - OPENAI_API_KEY=your_api_key")
+        print("   - OPENAI_VISION_MODEL=gpt-4o (用于图片识别)")
     print("服务器地址: http://localhost:5000")
     print("=" * 50)
     app.run(debug=True, host='0.0.0.0', port=5000)

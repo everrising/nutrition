@@ -16,9 +16,9 @@
         <main class="main-content">
             <!-- 功能标签页导航 -->
             <div class="feature-tabs">
-                <button type="button" class="tab-btn active" onclick="switchTab('health-form-tab')">📊 健康分析</button>
-                <button type="button" class="tab-btn" onclick="switchTab('chat-tab')">💬 AI对话助手</button>
-                <button type="button" class="tab-btn" onclick="switchTab('image-tab')">📷 食物图片识别</button>
+                <button type="button" class="tab-btn active" data-tab="health-form-tab" onclick="switchTab('health-form-tab')">📊 健康分析</button>
+                <button type="button" class="tab-btn" data-tab="chat-tab" onclick="switchTab('chat-tab')">💬 AI对话助手</button>
+                <button type="button" class="tab-btn" data-tab="image-tab" onclick="switchTab('image-tab')">📷 食物图片识别</button>
             </div>
 
             <!-- 健康分析表单 -->
@@ -188,7 +188,7 @@
                             </div>
                             <div class="image-preview" id="imagePreview" style="display: none;">
                                 <img id="previewImage" alt="预览图片">
-                                <button type="button" class="btn btn-small remove-image-btn" onclick="removePreviewImage()">✕ 移除</button>
+                                <button type="button" class="btn btn-small remove-image-btn" onclick="removePreviewImage(event)">✕ 移除</button>
                             </div>
                         </div>
                         
@@ -422,6 +422,7 @@
                     adjustAge(-1);
                 }
             });
+
         });
 
         // ==================== 标签页切换功能 ====================
@@ -435,7 +436,10 @@
             });
             
             // 添加当前标签页的active状态
-            event.target.classList.add('active');
+            const activeButton = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+            if (activeButton) {
+                activeButton.classList.add('active');
+            }
             document.getElementById(tabId).classList.add('active');
         }
 
@@ -728,7 +732,11 @@
             reader.readAsDataURL(file);
         }
 
-        function removePreviewImage() {
+        function removePreviewImage(event) {
+            if (event) {
+                event.stopPropagation();
+                event.preventDefault();
+            }
             selectedImageFile = null;
             document.getElementById('imagePreview').style.display = 'none';
             document.getElementById('uploadPlaceholder').style.display = 'block';
