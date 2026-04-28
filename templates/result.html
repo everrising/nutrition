@@ -14,173 +14,329 @@
         </header>
 
         <main class="main-content">
-            <section class="card user-info-card">
-                <h2>👤 您的健康数据</h2>
-                <div class="health-stats">
-                    <div class="stat-item">
-                        <span class="stat-label">身高</span>
-                        <span class="stat-value">{{ user_info.height }} cm</span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-label">体重</span>
-                        <span class="stat-value">{{ user_info.weight }} kg</span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-label">BMI指数</span>
-                        <span class="stat-value bmi-value {% if user_info.bmi_category == '正常' %}normal{% elif user_info.bmi_category == '偏瘦' %}underweight{% elif user_info.bmi_category == '超重' %}overweight{% else %}obese{% endif %}">
-                            {{ user_info.bmi }}
-                        </span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-label">体重状况</span>
-                        <span class="stat-value status-badge {% if user_info.bmi_category == '正常' %}status-normal{% elif user_info.bmi_category == '偏瘦' %}status-underweight{% elif user_info.bmi_category == '超重' %}status-overweight{% else %}status-obese{% endif %}">
-                            {{ user_info.bmi_category }}
-                        </span>
-                    </div>
-                </div>
-                {% if user_info.age and user_info.age != '未知' %}
-                <div class="additional-info">
-                    <p><strong>年龄：</strong>{{ user_info.age }} 岁</p>
-                    {% if user_info.gender and user_info.gender != '未知' %}
-                    <p><strong>性别：</strong>{{ user_info.gender }}</p>
-                    {% endif %}
-                    {% if user_info.health_info and user_info.health_info != '无特殊情况' %}
-                    <p><strong>健康状况：</strong>{{ user_info.health_info }}</p>
-                    {% endif %}
-                    {% if user_info.diet_preference and user_info.diet_preference != '无特殊偏好' %}
-                    <p><strong>饮食偏好：</strong>{{ user_info.diet_preference }}</p>
-                    {% endif %}
-                    {% if user_info.exercise %}
-                    <p><strong>运动情况：</strong>{{ user_info.exercise }}</p>
-                    {% endif %}
-                    {% if user_info.special_needs and user_info.special_needs != '无' %}
-                    <p><strong>特殊需求：</strong>{{ user_info.special_needs }}</p>
-                    {% endif %}
-                </div>
-                {% endif %}
-            </section>
-
-            {% if result.overall_assessment %}
-            <section class="card assessment-card">
-                <h2>📊 整体健康评估</h2>
-                <div class="assessment-content">
-                    <p>{{ result.overall_assessment }}</p>
-                </div>
-            </section>
-            {% endif %}
-
-            {% if result.nutritional_goals or result.dietary_principles %}
-            <section class="card goals-card">
-                <h2>🎯 营养目标与饮食原则</h2>
-                {% if result.nutritional_goals %}
-                <div class="goals-section">
-                    <h3>📈 营养目标</h3>
-                    <p>{{ result.nutritional_goals }}</p>
-                </div>
-                {% endif %}
-                {% if result.dietary_principles %}
-                <div class="principles-section">
-                    <h3>📝 饮食原则</h3>
-                    <p>{{ result.dietary_principles }}</p>
-                </div>
-                {% endif %}
-            </section>
-            {% endif %}
-
-            {% if result.food_advice %}
-            <section class="card food-advice-card">
-                <h2>🥗 食物建议</h2>
-                <div class="food-grid">
-                    {% if result.food_advice.recommended_foods %}
-                    <div class="food-column recommended">
-                        <h3>✅ 推荐食物</h3>
-                        <ul class="food-list">
-                            {% for food in result.food_advice.recommended_foods %}
-                            <li>{{ food }}</li>
-                            {% endfor %}
-                        </ul>
-                    </div>
-                    {% endif %}
-                    {% if result.food_advice.avoid_foods %}
-                    <div class="food-column avoid">
-                        <h3>❌ 避免食物</h3>
-                        <ul class="food-list">
-                            {% for food in result.food_advice.avoid_foods %}
-                            <li>{{ food }}</li>
-                            {% endfor %}
-                        </ul>
-                    </div>
-                    {% endif %}
-                </div>
-            </section>
-            {% endif %}
-
-            {% if result.weekly_meal_plan %}
-            <section class="card meal-plan-card">
-                <h2>🍱 一周饮食食谱</h2>
-                <div class="meal-tabs">
-                    {% for meal in result.weekly_meal_plan %}
-                    <input type="radio" name="day" id="day-{{ loop.index }}" {% if loop.first %}checked{% endif %}>
-                    <label for="day-{{ loop.index }}" class="day-label">{{ meal.day }}</label>
-                    {% endfor %}
-                </div>
-                <div class="meal-content-wrapper">
-                    {% for meal in result.weekly_meal_plan %}
-                    <div class="meal-content" id="content-{{ loop.index }}">
-                        <div class="meal-type">
-                            <h4>🌅 早餐</h4>
-                            <p>{{ meal.breakfast }}</p>
+            <div class="two-column-layout">
+                <div class="result-column">
+                    <section class="card user-info-card">
+                        <h2>👤 您的健康数据</h2>
+                        
+                        <form id="reAnalyzeForm" action="/analyze" method="POST" style="display: none;">
+                            <input type="hidden" id="reAge" name="age" value="{{ user_info.age if user_info.age and user_info.age != '未知' else 30 }}">
+                            <input type="hidden" name="height" value="{{ user_info.height }}">
+                            <input type="hidden" name="weight" value="{{ user_info.weight }}">
+                            <input type="hidden" name="gender" value="{{ user_info.gender if user_info.gender and user_info.gender != '未知' else '' }}">
+                            <input type="hidden" name="health_info" value="{{ user_info.health_info if user_info.health_info and user_info.health_info != '无特殊情况' else '' }}">
+                            <input type="hidden" name="diet_preference" value="{{ user_info.diet_preference if user_info.diet_preference and user_info.diet_preference != '无特殊偏好' else '' }}">
+                            <input type="hidden" name="exercise" value="{{ user_info.exercise if user_info.exercise else '' }}">
+                            <input type="hidden" name="special_needs" value="{{ user_info.special_needs if user_info.special_needs and user_info.special_needs != '无' else '' }}">
+                        </form>
+                        
+                        <div class="health-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">身高</span>
+                                <span class="stat-value">{{ user_info.height }} cm</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">体重</span>
+                                <span class="stat-value">{{ user_info.weight }} kg</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">BMI指数</span>
+                                <span class="stat-value bmi-value {% if user_info.bmi_category == '正常' %}normal{% elif user_info.bmi_category == '偏瘦' %}underweight{% elif user_info.bmi_category == '超重' %}overweight{% else %}obese{% endif %}">
+                                    {{ user_info.bmi }}
+                                </span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">体重状况</span>
+                                <span class="stat-value status-badge {% if user_info.bmi_category == '正常' %}status-normal{% elif user_info.bmi_category == '偏瘦' %}status-underweight{% elif user_info.bmi_category == '超重' %}status-overweight{% else %}status-obese{% endif %}">
+                                    {{ user_info.bmi_category }}
+                                </span>
+                            </div>
                         </div>
-                        <div class="meal-type">
-                            <h4>☀️ 午餐</h4>
-                            <p>{{ meal.lunch }}</p>
+                        
+                        <div class="age-adjustment-section">
+                            <div class="age-adjustment-header">
+                                <h3>🎂 调整年龄</h3>
+                                <span class="age-hint">调整年龄后点击「重新分析」获取个性化建议</span>
+                            </div>
+                            <div class="age-selector-result">
+                                <button type="button" class="age-btn age-minus" onclick="adjustResultAge(-1)">
+                                    <span class="btn-icon">−</span>
+                                </button>
+                                <div class="age-display">
+                                    <div class="age-number" id="resultAgeDisplay">
+                                        {{ user_info.age if user_info.age and user_info.age != '未知' else 30 }}
+                                    </div>
+                                    <div class="age-unit">岁</div>
+                                </div>
+                                <button type="button" class="age-btn age-plus" onclick="adjustResultAge(1)">
+                                    <span class="btn-icon">+</span>
+                                </button>
+                            </div>
+                            <button type="button" class="btn btn-primary re-analyze-btn" onclick="reAnalyzeWithNewAge()">
+                                🔄 重新分析
+                            </button>
                         </div>
-                        <div class="meal-type">
-                            <h4>🌙 晚餐</h4>
-                            <p>{{ meal.dinner }}</p>
-                        </div>
-                        {% if meal.snacks %}
-                        <div class="meal-type">
-                            <h4>🍎 加餐/点心</h4>
-                            <p>{{ meal.snacks }}</p>
+                        
+                        {% if user_info.gender and user_info.gender != '未知' or user_info.health_info and user_info.health_info != '无特殊情况' or user_info.diet_preference and user_info.diet_preference != '无特殊偏好' or user_info.exercise or user_info.special_needs and user_info.special_needs != '无' %}
+                        <div class="additional-info">
+                            {% if user_info.gender and user_info.gender != '未知' %}
+                            <p><strong>性别：</strong>{{ user_info.gender }}</p>
+                            {% endif %}
+                            {% if user_info.health_info and user_info.health_info != '无特殊情况' %}
+                            <p><strong>健康状况：</strong>{{ user_info.health_info }}</p>
+                            {% endif %}
+                            {% if user_info.diet_preference and user_info.diet_preference != '无特殊偏好' %}
+                            <p><strong>饮食偏好：</strong>{{ user_info.diet_preference }}</p>
+                            {% endif %}
+                            {% if user_info.exercise %}
+                            <p><strong>运动情况：</strong>{{ user_info.exercise }}</p>
+                            {% endif %}
+                            {% if user_info.special_needs and user_info.special_needs != '无' %}
+                            <p><strong>特殊需求：</strong>{{ user_info.special_needs }}</p>
+                            {% endif %}
                         </div>
                         {% endif %}
+                    </section>
+
+                    <section class="card food-image-analysis-card">
+                        <h2>📷 食物图片识别</h2>
+                        <p class="image-analysis-hint">上传食物图片，AI将识别食物种类、分析热量与营养价值</p>
+                        
+                        <div class="upload-area" id="resultUploadArea">
+                            <input type="file" id="resultImageInput" accept="image/*" capture="environment" style="display: none;">
+                            <div class="upload-placeholder" id="resultUploadPlaceholder">
+                                <div class="upload-icon">📷</div>
+                                <p>点击上传或拍摄食物图片</p>
+                                <p class="upload-hint">支持 JPG、PNG、GIF 格式，最大 5MB</p>
+                            </div>
+                            <div class="image-preview" id="resultImagePreview" style="display: none;">
+                                <img id="resultPreviewImage" alt="预览图片">
+                                <button type="button" class="btn btn-small remove-image-btn" onclick="removeResultPreviewImage(event)">✕ 移除</button>
+                            </div>
+                        </div>
+                        
+                        <button type="button" class="btn btn-primary analyze-image-btn" id="resultAnalyzeImageBtn" onclick="analyzeResultFoodImage()" disabled>
+                            🔍 开始分析
+                        </button>
+                        
+                        <div class="image-result-section" id="resultImageResultSection" style="display: none;">
+                            <h3>📊 分析结果</h3>
+                            <div class="result-content" id="resultImageResultContent">
+                            </div>
+                        </div>
+                    </section>
+
+                    {% if result.overall_assessment %}
+                    <section class="card assessment-card">
+                        <h2>📊 整体健康评估</h2>
+                        <div class="assessment-content">
+                            <p>{{ result.overall_assessment }}</p>
+                        </div>
+                    </section>
+                    {% endif %}
+
+                    {% if result.nutritional_goals or result.dietary_principles %}
+                    <section class="card goals-card">
+                        <h2>🎯 营养目标与饮食原则</h2>
+                        {% if result.nutritional_goals %}
+                        <div class="goals-section">
+                            <h3>📈 营养目标</h3>
+                            <p>{{ result.nutritional_goals }}</p>
+                        </div>
+                        {% endif %}
+                        {% if result.dietary_principles %}
+                        <div class="principles-section">
+                            <h3>📝 饮食原则</h3>
+                            <p>{{ result.dietary_principles }}</p>
+                        </div>
+                        {% endif %}
+                    </section>
+                    {% endif %}
+
+                    {% if result.food_advice %}
+                    <section class="card food-advice-card">
+                        <h2>🥗 食物建议</h2>
+                        <div class="food-grid">
+                            {% if result.food_advice.recommended_foods %}
+                            <div class="food-column recommended">
+                                <h3>✅ 推荐食物</h3>
+                                <ul class="food-list">
+                                    {% for food in result.food_advice.recommended_foods %}
+                                    <li>{{ food }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+                            {% if result.food_advice.avoid_foods %}
+                            <div class="food-column avoid">
+                                <h3>❌ 避免食物</h3>
+                                <ul class="food-list">
+                                    {% for food in result.food_advice.avoid_foods %}
+                                    <li>{{ food }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </section>
+                    {% endif %}
+
+                    {% if result.weekly_meal_plan %}
+                    <section class="card meal-plan-card">
+                        <h2>🍱 一周饮食食谱</h2>
+                        <div class="meal-tabs">
+                            {% for meal in result.weekly_meal_plan %}
+                            <input type="radio" name="day" id="day-{{ loop.index }}" {% if loop.first %}checked{% endif %}>
+                            <label for="day-{{ loop.index }}" class="day-label">{{ meal.day }}</label>
+                            {% endfor %}
+                        </div>
+                        <div class="meal-content-wrapper">
+                            {% for meal in result.weekly_meal_plan %}
+                            <div class="meal-content" id="content-{{ loop.index }}">
+                                <div class="meal-type">
+                                    <h4>🌅 早餐</h4>
+                                    <p>{{ meal.breakfast }}</p>
+                                </div>
+                                <div class="meal-type">
+                                    <h4>☀️ 午餐</h4>
+                                    <p>{{ meal.lunch }}</p>
+                                </div>
+                                <div class="meal-type">
+                                    <h4>🌙 晚餐</h4>
+                                    <p>{{ meal.dinner }}</p>
+                                </div>
+                                {% if meal.snacks %}
+                                <div class="meal-type">
+                                    <h4>🍎 加餐/点心</h4>
+                                    <p>{{ meal.snacks }}</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </section>
+                    {% endif %}
+
+                    {% if result.shopping_list %}
+                    <section class="card shopping-list-card">
+                        <h2>🛒 一周购物清单</h2>
+                        <div class="shopping-items">
+                            <ul>
+                                {% for item in result.shopping_list %}
+                                <li>{{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </section>
+                    {% endif %}
+
+                    <section class="card food-links-card">
+                        <h2>🔗 食材购买与烹饪教程</h2>
+                        <p class="food-links-hint">点击下方食材查看购买链接和详细烹饪教程</p>
+                        <div class="food-links-grid">
+                            {% set common_foods = ['三文鱼', '鸡胸肉', '西兰花', '鸡蛋', '牛奶', '燕麦', '菠菜', '番茄', '苹果', '香蕉', '牛肉', '酸奶'] %}
+                            {% for food in common_foods %}
+                                {% if food in food_links %}
+                                <div class="food-link-item" data-food="{{ food }}" onclick="showFoodLinks('{{ food }}')">
+                                    <div class="food-name">{{ food }}</div>
+                                    <div class="food-actions">
+                                        <span class="food-action-icon">🛒</span>
+                                        <span class="food-action-icon">📖</span>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </section>
+
+                    {% if result.lifestyle_advice %}
+                    <section class="card lifestyle-card">
+                        <h2>💪 生活方式建议</h2>
+                        <div class="lifestyle-content">
+                            <p>{{ result.lifestyle_advice }}</p>
+                        </div>
+                    </section>
+                    {% endif %}
+
+                    <div class="action-buttons">
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary">🔄 重新分析</a>
                     </div>
-                    {% endfor %}
                 </div>
-            </section>
-            {% endif %}
 
-            {% if result.shopping_list %}
-            <section class="card shopping-list-card">
-                <h2>🛒 一周购物清单</h2>
-                <div class="shopping-items">
-                    <ul>
-                        {% for item in result.shopping_list %}
-                        <li>{{ item }}</li>
-                        {% endfor %}
-                    </ul>
+                <div class="body-map-column">
+                    <div class="body-map-container">
+                        <h2>🫀 器官健康指南</h2>
+                        <p class="body-map-hint">点击下方器官卡片查看详细健康建议</p>
+                        
+                        <div class="organ-cards-grid">
+                            {% set organ_order = ['brain', 'heart', 'lungs', 'liver', 'stomach', 'pancreas', 'kidneys', 'intestines', 'spine'] %}
+                            {% for organ_id in organ_order %}
+                                {% if organ_id in organ_info %}
+                                    {% set organ = organ_info[organ_id] %}
+                                    <div class="organ-card" onclick="showOrganDetails('{{ organ_id }}')">
+                                        <div class="organ-card-header">
+                                            {% if organ_id == 'brain' %}🧠{% elif organ_id == 'heart' %}❤️{% elif organ_id == 'lungs' %}🫁{% elif organ_id == 'liver' %}🫀{% elif organ_id == 'stomach' %}🫄{% elif organ_id == 'pancreas' %}🥛{% elif organ_id == 'kidneys' %}🫘{% elif organ_id == 'intestines' %}🦴{% elif organ_id == 'spine' %}🦴{% endif %}
+                                            <span class="organ-card-name">{{ organ.name }}</span>
+                                        </div>
+                                        <div class="organ-card-preview">
+                                            <p class="organ-card-desc">{{ organ.description[:50] }}...</p>
+                                            <div class="organ-card-key-nutrients">
+                                                <span class="nutrient-label">关键营养素：</span>
+                                                {% for nutrient in organ.key_nutrients[:3] %}
+                                                    <span class="nutrient-tag-small">{{ nutrient }}</span>
+                                                {% endfor %}
+                                                {% if organ.key_nutrients|length > 3 %}
+                                                    <span class="nutrient-tag-small">+{{ organ.key_nutrients|length - 3 }}种</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
                 </div>
-            </section>
-            {% endif %}
-
-            {% if result.lifestyle_advice %}
-            <section class="card lifestyle-card">
-                <h2>💪 生活方式建议</h2>
-                <div class="lifestyle-content">
-                    <p>{{ result.lifestyle_advice }}</p>
-                </div>
-            </section>
-            {% endif %}
-
-            <div class="action-buttons">
-                <a href="{{ url_for('index') }}" class="btn btn-secondary">🔄 重新分析</a>
             </div>
         </main>
 
         <footer class="footer">
             <p>⚠️ 免责声明：本系统提供的建议仅供参考，不构成医疗建议。如有健康问题，请及时咨询专业医生。</p>
         </footer>
+    </div>
+
+    <div id="organModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2 id="modalOrganName">器官名称</h2>
+            <div id="modalOrganInfo">
+                <div class="loading-spinner">
+                    <div class="spinner"></div>
+                    <p>正在获取AI分析结果...</p>
+                </div>
+            </div>
+            <div id="modalOrganActions" style="display: none;">
+                <button id="deepAnalyzeBtn" class="btn btn-primary">🔍 深度AI分析</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="foodLinksModal" class="modal">
+        <div class="modal-content">
+            <span class="close-food-modal">&times;</span>
+            <h2 id="modalFoodName">食材名称</h2>
+            <div id="modalFoodLinksInfo">
+                <div class="food-links-detail-section">
+                    <h4>🛒 购买链接</h4>
+                    <div id="purchaseLinks" class="purchase-links">
+                    </div>
+                </div>
+                <div class="food-links-detail-section">
+                    <h4>📖 烹饪教程</h4>
+                    <div id="tutorialLinks" class="tutorial-links">
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <style>
@@ -246,6 +402,1019 @@
             color: #555;
             line-height: 1.6;
         }
+
+        .result-column {
+            min-width: 0;
+        }
+
+        .food-links-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #fff 100%);
+        }
+
+        .food-links-hint {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .food-links-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 15px;
+        }
+
+        .food-link-item {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #e0e0e0;
+            text-align: center;
+        }
+
+        .food-link-item:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .food-link-item .food-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .food-link-item .food-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .food-link-item .food-action-icon {
+            font-size: 1.2rem;
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+
+        .food-link-item:hover .food-action-icon {
+            opacity: 1;
+        }
+
+        .food-links-detail-section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .food-links-detail-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .food-links-detail-section h4 {
+            font-size: 1rem;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .purchase-links,
+        .tutorial-links {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .purchase-link-item,
+        .tutorial-link-item {
+            background: #f8f9fa;
+            padding: 12px 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .purchase-link-item:hover,
+        .tutorial-link-item:hover {
+            background: #f0f0f0;
+            border-left-color: var(--primary-color);
+        }
+
+        .purchase-link-item a,
+        .tutorial-link-item a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            display: block;
+        }
+
+        .purchase-link-item a:hover,
+        .tutorial-link-item a:hover {
+            text-decoration: underline;
+        }
+
+        .purchase-link-item .platform,
+        .tutorial-link-item .title {
+            font-size: 0.95rem;
+        }
+
+        .close-food-modal {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 15px 20px;
+            transition: color 0.3s ease;
+        }
+
+        .close-food-modal:hover,
+        .close-food-modal:focus {
+            color: #333;
+        }
+
+        #modalFoodLinksInfo {
+            padding: 25px 30px;
+        }
+
+        @media (max-width: 768px) {
+            .food-links-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+            
+            .food-link-item {
+                padding: 12px;
+            }
+        }
+
+        .organ-cards-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-height: none;
+            overflow-y: visible;
+        }
+
+        .organ-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #e0e0e0;
+        }
+
+        .organ-card:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .organ-card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .organ-card-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 1rem;
+        }
+
+        .organ-card-desc {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .organ-card-key-nutrients {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .nutrient-label {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .nutrient-tag-small {
+            display: inline-block;
+            padding: 3px 8px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .organ-cards-grid {
+                gap: 10px;
+            }
+            
+            .organ-card {
+                padding: 12px;
+            }
+        }
+
+        /* 年龄调整区域样式 */
+        .age-adjustment-section {
+            margin-top: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(17, 153, 142, 0.05) 0%, rgba(56, 239, 125, 0.05) 100%);
+            border-radius: 16px;
+            border: 1px solid rgba(17, 153, 142, 0.1);
+        }
+
+        .age-adjustment-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .age-adjustment-header h3 {
+            margin: 0 0 8px 0;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+        }
+
+        .age-hint {
+            font-size: 0.85rem;
+            color: var(--text-tertiary);
+        }
+
+        .age-selector-result {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .age-selector-result .age-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 2px solid var(--primary-color);
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .age-selector-result .age-btn:hover {
+            background: var(--primary-gradient);
+            border-color: var(--primary-color);
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(17, 153, 142, 0.3);
+        }
+
+        .age-selector-result .age-btn:active {
+            transform: scale(0.95);
+        }
+
+        .age-selector-result .age-btn:hover .btn-icon {
+            color: white;
+        }
+
+        .age-selector-result .btn-icon {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--primary-color);
+            transition: color 0.3s ease;
+            line-height: 1;
+        }
+
+        .age-selector-result .age-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 90px;
+            position: relative;
+        }
+
+        .age-selector-result .age-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            line-height: 1;
+            position: relative;
+            overflow: hidden;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-shadow: 0 2px 4px rgba(17, 153, 142, 0.1);
+        }
+
+        .age-selector-result .age-number.animating {
+            animation: digitPop 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .age-selector-result .age-unit {
+            font-size: 0.95rem;
+            color: var(--text-tertiary);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        @keyframes digitPop {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.3) translateY(-10px);
+                opacity: 0.8;
+            }
+            100% {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .age-selector-result .age-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.7);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%, -50%);
+            transform-origin: 50% 50%;
+        }
+
+        .age-selector-result .age-btn:active::after {
+            opacity: 1;
+            transform: scale(20, 20) translate(-50%, -50%);
+            transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+        }
+
+        .re-analyze-btn {
+            display: block;
+            width: 100%;
+            max-width: 250px;
+            margin: 0 auto;
+            padding: 14px 32px;
+            font-size: 1rem;
+            border-radius: 50px;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(17, 153, 142, 0.3);
+        }
+
+        .re-analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(17, 153, 142, 0.4);
+        }
+
+        .re-analyze-btn:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .age-adjustment-section {
+                padding: 15px;
+            }
+
+            .age-selector-result {
+                gap: 15px;
+            }
+
+            .age-selector-result .age-btn {
+                width: 44px;
+                height: 44px;
+            }
+
+            .age-selector-result .btn-icon {
+                font-size: 22px;
+            }
+
+            .age-selector-result .age-number {
+                font-size: 2.5rem;
+                height: 60px;
+            }
+
+            .re-analyze-btn {
+                max-width: 100%;
+                padding: 12px 24px;
+                font-size: 0.95rem;
+            }
+        }
     </style>
+
+    <script>
+        let resultSelectedImageFile = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const resultUploadArea = document.getElementById('resultUploadArea');
+            const resultImageInput = document.getElementById('resultImageInput');
+            
+            if (resultUploadArea && resultImageInput) {
+                resultUploadArea.addEventListener('click', function() {
+                    resultImageInput.click();
+                });
+                
+                resultImageInput.addEventListener('change', function(e) {
+                    handleResultImageSelection(e.target.files);
+                });
+                
+                resultUploadArea.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    resultUploadArea.classList.add('drag-over');
+                });
+                
+                resultUploadArea.addEventListener('dragleave', function(e) {
+                    e.preventDefault();
+                    resultUploadArea.classList.remove('drag-over');
+                });
+                
+                resultUploadArea.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    resultUploadArea.classList.remove('drag-over');
+                    
+                    if (e.dataTransfer.files.length > 0) {
+                        handleResultImageSelection(e.dataTransfer.files);
+                    }
+                });
+            }
+        });
+
+        function handleResultImageSelection(files) {
+            if (files.length === 0) {
+                return;
+            }
+            
+            const file = files[0];
+            
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/bmp', 'image/webp'];
+            if (!allowedTypes.includes(file.type)) {
+                alert('请上传有效的图片文件（JPG、PNG、GIF、BMP、WebP）');
+                return;
+            }
+            
+            if (file.size > 5 * 1024 * 1024) {
+                alert('图片文件过大，请上传小于5MB的图片');
+                return;
+            }
+            
+            resultSelectedImageFile = file;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const previewImage = document.getElementById('resultPreviewImage');
+                previewImage.src = e.target.result;
+                
+                document.getElementById('resultUploadPlaceholder').style.display = 'none';
+                document.getElementById('resultImagePreview').style.display = 'flex';
+                
+                document.getElementById('resultAnalyzeImageBtn').disabled = false;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeResultPreviewImage(event) {
+            if (event) {
+                event.stopPropagation();
+                event.preventDefault();
+            }
+            resultSelectedImageFile = null;
+            document.getElementById('resultImagePreview').style.display = 'none';
+            document.getElementById('resultUploadPlaceholder').style.display = 'block';
+            document.getElementById('resultAnalyzeImageBtn').disabled = true;
+            document.getElementById('resultImageResultSection').style.display = 'none';
+            document.getElementById('resultImageInput').value = '';
+        }
+
+        function analyzeResultFoodImage() {
+            if (!resultSelectedImageFile) {
+                alert('请先选择图片');
+                return;
+            }
+            
+            const analyzeBtn = document.getElementById('resultAnalyzeImageBtn');
+            const originalText = analyzeBtn.textContent;
+            analyzeBtn.textContent = '分析中...';
+            analyzeBtn.disabled = true;
+            
+            const resultSection = document.getElementById('resultImageResultSection');
+            resultSection.style.display = 'block';
+            document.getElementById('resultImageResultContent').innerHTML = `
+                <div class="analysis-loading">
+                    <div class="spinner"></div>
+                    <p>AI正在分析图片，请稍候...</p>
+                </div>
+            `;
+            
+            const formData = new FormData();
+            formData.append('image', resultSelectedImageFile);
+            
+            fetch('/analyze-image', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    displayResultImageAnalysisResult(data.analysis);
+                } else {
+                    document.getElementById('resultImageResultContent').innerHTML = `
+                        <div class="analysis-error">
+                            <p>分析失败</p>
+                            <p class="error-detail">${data.message}</p>
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('resultImageResultContent').innerHTML = `
+                    <div class="analysis-error">
+                        <p>网络错误</p>
+                        <p class="error-detail">请检查网络连接后重试</p>
+                    </div>
+                `;
+            })
+            .finally(() => {
+                analyzeBtn.textContent = originalText;
+                analyzeBtn.disabled = false;
+            });
+        }
+
+        function displayResultImageAnalysisResult(analysis) {
+            const resultContent = document.getElementById('resultImageResultContent');
+            
+            let ratingColor = '#10b981';
+            let ratingText = '健康';
+            if (analysis.health_rating <= 3) {
+                ratingColor = '#ef4444';
+                ratingText = '不健康';
+            } else if (analysis.health_rating <= 6) {
+                ratingColor = '#f59e0b';
+                ratingText = '一般';
+            }
+            
+            let html = `
+                <div class="result-header">
+                    <div class="food-info">
+                        <h4>${analysis.food_name}</h4>
+                        <span class="food-category">${analysis.food_category}</span>
+                    </div>
+                    <div class="health-rating" style="background: ${ratingColor}">
+                        <div class="rating-score">${analysis.health_rating}/10</div>
+                        <div class="rating-text">${ratingText}</div>
+                    </div>
+                </div>
+                
+                <div class="result-section">
+                    <h4>📋 健康评估</h4>
+                    <p>${analysis.health_assessment}</p>
+                </div>
+                
+                <div class="result-section nutrition-section">
+                    <h4>📊 营养信息</h4>
+                    <div class="nutrition-grid">
+            `;
+            
+            if (analysis.nutrition_info) {
+                const nutrition = analysis.nutrition_info;
+                if (nutrition.estimated_calories) {
+                    html += `
+                        <div class="nutrition-item">
+                            <div class="nutrition-label">热量</div>
+                            <div class="nutrition-value">${nutrition.estimated_calories}</div>
+                        </div>
+                    `;
+                }
+                if (nutrition.protein) {
+                    html += `
+                        <div class="nutrition-item">
+                            <div class="nutrition-label">蛋白质</div>
+                            <div class="nutrition-value">${nutrition.protein}</div>
+                        </div>
+                    `;
+                }
+                if (nutrition.carbohydrates) {
+                    html += `
+                        <div class="nutrition-item">
+                            <div class="nutrition-label">碳水化合物</div>
+                            <div class="nutrition-value">${nutrition.carbohydrates}</div>
+                        </div>
+                    `;
+                }
+                if (nutrition.fat) {
+                    html += `
+                        <div class="nutrition-item">
+                            <div class="nutrition-label">脂肪</div>
+                            <div class="nutrition-value">${nutrition.fat}</div>
+                        </div>
+                    `;
+                }
+                if (nutrition.fiber) {
+                    html += `
+                        <div class="nutrition-item">
+                            <div class="nutrition-label">膳食纤维</div>
+                            <div class="nutrition-value">${nutrition.fiber}</div>
+                        </div>
+                    `;
+                }
+                if (nutrition.sugar) {
+                    html += `
+                        <div class="nutrition-item">
+                            <div class="nutrition-label">糖分</div>
+                            <div class="nutrition-value">${nutrition.sugar}</div>
+                        </div>
+                    `;
+                }
+            }
+            
+            html += `</div></div>`;
+            
+            if (analysis.key_nutrients && analysis.key_nutrients.length > 0) {
+                html += `
+                    <div class="result-section">
+                        <h4>🔑 主要营养素</h4>
+                        <div class="nutrient-tags">
+                            ${analysis.key_nutrients.map(n => `<span class="nutrient-tag">${n}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            if (analysis.recommendations) {
+                html += `
+                    <div class="result-section recommendation-section">
+                        <h4>💡 食用建议</h4>
+                        <p>${analysis.recommendations}</p>
+                    </div>
+                `;
+            }
+            
+            if (analysis.warnings) {
+                html += `
+                    <div class="result-section warning-section">
+                        <h4>⚠️ 注意事项</h4>
+                        <p>${analysis.warnings}</p>
+                    </div>
+                `;
+            }
+            
+            resultContent.innerHTML = html;
+        }
+
+        const organData = {{ organ_info | tojson | safe }};
+        
+        const currentUserInfo = {
+            height: {{ user_info.height | tojson }},
+            weight: {{ user_info.weight | tojson }},
+            age: {{ user_info.age | tojson }},
+            gender: {{ user_info.gender | tojson }},
+            health_info: {{ user_info.health_info | tojson }},
+            diet_preference: {{ user_info.diet_preference | tojson }},
+            exercise: {{ user_info.exercise | tojson }},
+            special_needs: {{ user_info.special_needs | tojson }},
+            bmi: {{ user_info.bmi | tojson }},
+            bmi_category: {{ user_info.bmi_category | tojson }}
+        };
+
+        document.querySelectorAll('.organ').forEach(organ => {
+            organ.style.cursor = 'pointer';
+            organ.style.transition = 'all 0.3s ease';
+            organ.style.opacity = '0.85';
+            
+            organ.addEventListener('mouseenter', function() {
+                this.style.opacity = '1';
+                this.style.filter = 'brightness(1.2)';
+                this.style.transform = 'scale(1.05)';
+            });
+            
+            organ.addEventListener('mouseleave', function() {
+                this.style.opacity = '0.85';
+                this.style.filter = 'brightness(1)';
+                this.style.transform = 'scale(1)';
+            });
+            
+            organ.addEventListener('click', function() {
+                const organId = this.dataset.organ;
+                const organName = this.dataset.name;
+                openOrganModal(organId, organName);
+            });
+        });
+
+        function openOrganModal(organId, organName) {
+            const modal = document.getElementById('organModal');
+            const modalOrganName = document.getElementById('modalOrganName');
+            const modalOrganInfo = document.getElementById('modalOrganInfo');
+            const modalOrganActions = document.getElementById('modalOrganActions');
+            
+            modal.style.display = 'block';
+            modalOrganName.textContent = '🫀 ' + organName;
+            
+            const organ = organData[organId];
+            if (organ) {
+                modalOrganInfo.innerHTML = `
+                    <div class="organ-detail-section">
+                        <h4>📋 器官简介</h4>
+                        <p>${organ.description}</p>
+                    </div>
+                    <div class="organ-detail-section">
+                        <h4>💡 基本建议</h4>
+                        <p>${organ.basic_advice}</p>
+                    </div>
+                    <div class="organ-detail-section">
+                        <h4>🔑 关键营养素</h4>
+                        <div class="nutrient-tags">
+                            ${organ.key_nutrients.map(n => `<span class="nutrient-tag">${n}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div class="organ-detail-section">
+                        <h4>✅ 推荐食物</h4>
+                        <ul class="food-list-inline">
+                            ${organ.recommended_foods.map(f => `<li>${f}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="organ-detail-section">
+                        <h4>❌ 避免食物</h4>
+                        <ul class="food-list-inline">
+                            ${organ.avoid_foods.map(f => `<li>${f}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="organ-detail-section warning-section">
+                        <h4>⚠️ 需要关注的警示信号</h4>
+                        <ul class="warning-signs">
+                            ${organ.warning_signs.map(w => `<li>${w}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            modalOrganActions.style.display = 'block';
+            document.getElementById('deepAnalyzeBtn').onclick = function() {
+                performDeepAnalysis(organId, organName);
+            };
+        }
+
+        function showOrganDetails(organId) {
+            const organ = organData[organId];
+            if (organ) {
+                openOrganModal(organId, organ.name);
+            }
+        }
+
+        function performDeepAnalysis(organId, organName) {
+            const modalOrganInfo = document.getElementById('modalOrganInfo');
+            
+            modalOrganInfo.innerHTML = `
+                <div class="loading-spinner">
+                    <div class="spinner"></div>
+                    <p>正在进行AI深度分析，结合您的健康数据...</p>
+                </div>
+            `;
+            
+            fetch('/analyze-organ', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    organ_id: organId,
+                    organ_name: organName,
+                    user_info: currentUserInfo
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    displayDeepAnalysis(data.analysis, organName);
+                } else {
+                    modalOrganInfo.innerHTML = `<p class="error-message">分析失败：${data.message}</p>`;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                modalOrganInfo.innerHTML = `<p class="error-message">网络错误，请稍后重试</p>`;
+            });
+        }
+
+        function displayDeepAnalysis(analysis, organName) {
+            const modalOrganInfo = document.getElementById('modalOrganInfo');
+            
+            let html = `<h3 class="analysis-title">🤖 AI个性化分析报告 - ${organName}</h3>`;
+            
+            if (analysis.overall_assessment) {
+                html += `
+                    <div class="organ-detail-section">
+                        <h4>📊 整体评估</h4>
+                        <p>${analysis.overall_assessment}</p>
+                    </div>
+                `;
+            }
+            
+            if (analysis.risk_analysis) {
+                html += `
+                    <div class="organ-detail-section warning-section">
+                        <h4>⚠️ 风险分析</h4>
+                        <p>${analysis.risk_analysis}</p>
+                    </div>
+                `;
+            }
+            
+            if (analysis.personalized_advice) {
+                html += `
+                    <div class="organ-detail-section">
+                        <h4>💡 个性化建议</h4>
+                        <p>${analysis.personalized_advice}</p>
+                    </div>
+                `;
+            }
+            
+            if (analysis.dietary_recommendations) {
+                html += `
+                    <div class="organ-detail-section">
+                        <h4>🥗 饮食建议</h4>
+                        <p>${analysis.dietary_recommendations}</p>
+                    </div>
+                `;
+            }
+            
+            if (analysis.lifestyle_tips) {
+                html += `
+                    <div class="organ-detail-section">
+                        <h4>🏃 生活方式建议</h4>
+                        <p>${analysis.lifestyle_tips}</p>
+                    </div>
+                `;
+            }
+            
+            modalOrganInfo.innerHTML = html;
+        }
+
+        document.querySelector('.close-modal').addEventListener('click', function() {
+            document.getElementById('organModal').style.display = 'none';
+        });
+
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('organModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                document.getElementById('organModal').style.display = 'none';
+            }
+        });
+
+        const foodLinksData = {{ food_links | tojson | safe }};
+
+        function showFoodLinks(foodName) {
+            const modal = document.getElementById('foodLinksModal');
+            const modalFoodName = document.getElementById('modalFoodName');
+            const purchaseLinks = document.getElementById('purchaseLinks');
+            const tutorialLinks = document.getElementById('tutorialLinks');
+
+            const foodData = foodLinksData[foodName];
+            if (!foodData) {
+                return;
+            }
+
+            modal.style.display = 'block';
+            modalFoodName.textContent = '🍽️ ' + foodName;
+
+            let purchaseHtml = '';
+            if (foodData.purchase_links && foodData.purchase_links.length > 0) {
+                foodData.purchase_links.forEach(link => {
+                    purchaseHtml += `
+                        <div class="purchase-link-item">
+                            <a href="${link.url}" target="_blank" rel="noopener noreferrer">
+                                <span class="platform">🛒 ${link.platform}</span>
+                            </a>
+                        </div>
+                    `;
+                });
+            } else {
+                purchaseHtml = '<p class="no-data">暂无购买链接</p>';
+            }
+            purchaseLinks.innerHTML = purchaseHtml;
+
+            let tutorialHtml = '';
+            if (foodData.tutorials && foodData.tutorials.length > 0) {
+                foodData.tutorials.forEach(tutorial => {
+                    tutorialHtml += `
+                        <div class="tutorial-link-item">
+                            <a href="${tutorial.url}" target="_blank" rel="noopener noreferrer">
+                                <span class="title">📖 ${tutorial.title}</span>
+                            </a>
+                        </div>
+                    `;
+                });
+            } else {
+                tutorialHtml = '<p class="no-data">暂无教程链接</p>';
+            }
+            tutorialLinks.innerHTML = tutorialHtml;
+        }
+
+        document.querySelector('.close-food-modal').addEventListener('click', function() {
+            document.getElementById('foodLinksModal').style.display = 'none';
+        });
+
+        window.addEventListener('click', function(event) {
+            const foodModal = document.getElementById('foodLinksModal');
+            if (event.target === foodModal) {
+                foodModal.style.display = 'none';
+            }
+        });
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                document.getElementById('foodLinksModal').style.display = 'none';
+            }
+        });
+
+        let currentResultAge = {{ user_info.age if user_info.age and user_info.age != '未知' else 30 }};
+        const minResultAge = 1;
+        const maxResultAge = 120;
+
+        function adjustResultAge(delta) {
+            const newAge = currentResultAge + delta;
+            
+            if (newAge >= minResultAge && newAge <= maxResultAge) {
+                currentResultAge = newAge;
+                updateResultAgeDisplay();
+                animateResultAgeChange();
+            }
+        }
+
+        function updateResultAgeDisplay() {
+            document.getElementById('reAge').value = currentResultAge;
+            document.getElementById('resultAgeDisplay').textContent = currentResultAge;
+        }
+
+        function animateResultAgeChange() {
+            const ageDisplay = document.getElementById('resultAgeDisplay');
+            
+            ageDisplay.classList.remove('animating');
+            void ageDisplay.offsetWidth;
+            ageDisplay.classList.add('animating');
+
+            setTimeout(() => {
+                ageDisplay.classList.remove('animating');
+            }, 500);
+        }
+
+        function reAnalyzeWithNewAge() {
+            const reAnalyzeBtn = document.querySelector('.re-analyze-btn');
+            const originalText = reAnalyzeBtn.innerHTML;
+            
+            reAnalyzeBtn.innerHTML = '⏳ 分析中...';
+            reAnalyzeBtn.disabled = true;
+            reAnalyzeBtn.style.opacity = '0.7';
+            reAnalyzeBtn.style.cursor = 'not-allowed';
+
+            setTimeout(() => {
+                document.getElementById('reAnalyzeForm').submit();
+            }, 300);
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (document.activeElement.tagName === 'INPUT' || 
+                document.activeElement.tagName === 'TEXTAREA' ||
+                document.activeElement.tagName === 'SELECT') {
+                return;
+            }
+
+            if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+                adjustResultAge(1);
+            } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+                adjustResultAge(-1);
+            }
+        });
+    </script>
 </body>
 </html>
