@@ -533,6 +533,6 @@ if __name__ == '__main__':
     else:
         print("演示模式 - 未配置OpenAI API密钥")
         print("   如需使用真实AI分析，请在.env文件中配置OPENAI_API_KEY")
-    print("服务器地址: http://localhost:6000")
+    print("服务器地址: http://localhost:5000")
     print("=" * 50)
-    app.run(debug=True, host='0.0.0.0', port=6000)
+    app.run(debug=True, host='0.0.0.0', port=5000)

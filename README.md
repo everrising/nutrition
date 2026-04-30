@@ -63,7 +63,7 @@ GYM_PROGRAM_URL=http://localhost:5001
 python app.py
 ```
 
-访问: `http://localhost:6000`
+访问: `http://localhost:5000`
 
 ## 🔗 与健身计划系统联动
 
