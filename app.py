@@ -110,6 +110,26 @@ OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
 MODEL = os.getenv('OPENAI_MODEL', 'gpt-3.5-turbo')
 GYM_PROGRAM_URL = os.getenv('GYM_PROGRAM_URL', 'http://localhost:5001')
 
+def is_valid_url(url):
+    """验证URL是否有效"""
+    if not url or not isinstance(url, str):
+        return False
+    url = url.strip()
+    if not url:
+        return False
+    if not url.startswith('http://') and not url.startswith('https://'):
+        return False
+    try:
+        from urllib.parse import urlparse
+        result = urlparse(url)
+        return all([result.scheme, result.netloc])
+    except Exception:
+        return False
+
+if GYM_PROGRAM_URL and not is_valid_url(GYM_PROGRAM_URL):
+    print(f"警告: GYM_PROGRAM_URL 配置无效: {GYM_PROGRAM_URL}")
+    print("   健身计划联动功能可能无法正常工作")
+
 client = None
 if OPENAI_API_KEY:
     try:

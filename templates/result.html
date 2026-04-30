@@ -307,21 +307,68 @@
         };
 
         document.getElementById('goToGymProgram').addEventListener('click', function() {
+            if (!gymProgramUrl || typeof gymProgramUrl !== 'string') {
+                alert('健身计划系统地址未配置，请联系管理员。');
+                return;
+            }
+            
+            const trimmedUrl = gymProgramUrl.trim();
+            if (!trimmedUrl) {
+                alert('健身计划系统地址为空，请联系管理员。');
+                return;
+            }
+            
+            if (!trimmedUrl.startsWith('http://') && !trimmedUrl.startsWith('https://')) {
+                alert('健身计划系统地址格式无效，请联系管理员。');
+                return;
+            }
+            
+            try {
+                new URL(trimmedUrl);
+            } catch (e) {
+                alert('健身计划系统地址格式无效：' + e.message);
+                return;
+            }
+            
             const params = new URLSearchParams();
             
             if (currentUserInfo.height) params.append('height', currentUserInfo.height);
             if (currentUserInfo.weight) params.append('weight', currentUserInfo.weight);
             if (currentUserInfo.age) params.append('age', currentUserInfo.age);
             if (currentUserInfo.gender && currentUserInfo.gender !== '未知') params.append('gender', currentUserInfo.gender);
-            if (currentUserInfo.health_info && currentUserInfo.health_info !== '无特殊情况') params.append('health_info', currentUserInfo.health_info);
-            if (currentUserInfo.diet_preference && currentUserInfo.diet_preference !== '无特殊偏好') params.append('diet_preference', currentUserInfo.diet_preference);
+            if (currentUserInfo.health_info && currentUserInfo.health_info !== '无特殊情况') {
+                try {
+                    params.append('health_info', encodeURIComponent(currentUserInfo.health_info));
+                } catch (e) {
+                    console.warn('健康信息编码失败:', e);
+                }
+            }
+            if (currentUserInfo.diet_preference && currentUserInfo.diet_preference !== '无特殊偏好') {
+                params.append('diet_preference', currentUserInfo.diet_preference);
+            }
             if (currentUserInfo.exercise) params.append('exercise', currentUserInfo.exercise);
-            if (currentUserInfo.special_needs && currentUserInfo.special_needs !== '无') params.append('special_needs', currentUserInfo.special_needs);
+            if (currentUserInfo.special_needs && currentUserInfo.special_needs !== '无') {
+                try {
+                    params.append('special_needs', encodeURIComponent(currentUserInfo.special_needs));
+                } catch (e) {
+                    console.warn('特殊需求编码失败:', e);
+                }
+            }
             if (currentUserInfo.bmi) params.append('bmi', currentUserInfo.bmi);
             if (currentUserInfo.bmi_category) params.append('bmi_category', currentUserInfo.bmi_category);
             
-            const separator = gymProgramUrl.includes('?') ? '&' : '?';
-            window.location.href = gymProgramUrl + separator + params.toString();
+            try {
+                const separator = trimmedUrl.includes('?') ? '&' : '?';
+                const targetUrl = trimmedUrl + separator + params.toString();
+                
+                new URL(targetUrl);
+                
+                console.log('即将跳转到:', targetUrl);
+                window.location.href = targetUrl;
+            } catch (e) {
+                alert('构建跳转URL失败：' + e.message);
+                console.error('URL构建错误:', e);
+            }
         });
 
         document.querySelectorAll('.organ').forEach(organ => {
