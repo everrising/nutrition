@@ -1,6 +1,6 @@
 import os
 import json
-from flask import Flask, render_template, request, redirect, url_for, flash
+from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -8,8 +8,127 @@ load_dotenv()
 app = Flask(__name__)
 app.secret_key = os.urandom(24)
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+SVG_PATH = os.path.join(BASE_DIR, 'static', 'svg', 'human-body.svg')
+
+def load_body_svg():
+    """读取人体SVG文件"""
+    try:
+        with open(SVG_PATH, 'r', encoding='utf-8') as f:
+            return f.read()
+    except Exception as e:
+        print(f"读取SVG文件失败: {e}")
+        return ""
+
+BODY_SVG = load_body_svg()
+
+ORGAN_INFO = {
+    "brain": {
+        "name": "大脑",
+        "description": "大脑是神经系统的控制中心，负责思维、记忆、情感和运动控制等功能。",
+        "basic_advice": "保持充足睡眠，避免过度用脑，适当进行脑力训练如阅读、下棋等。",
+        "key_nutrients": ["Omega-3脂肪酸", "维生素B族", "维生素E", "镁", "锌"],
+        "recommended_foods": ["深海鱼类（三文鱼、鳕鱼）", "坚果（核桃、杏仁）", "绿叶蔬菜", "全谷物", "蓝莓", "牛油果"],
+        "avoid_foods": ["过多咖啡因", "高糖食品", "加工食品", "酒精"],
+        "warning_signs": ["经常性头痛", "记忆力下降", "注意力不集中", "失眠多梦", "情绪波动大"]
+    },
+    "heart": {
+        "name": "心脏",
+        "description": "心脏是循环系统的核心，负责将血液泵送到全身各组织器官。",
+        "basic_advice": "保持规律运动，控制体重，戒烟限酒，定期体检监测血压和胆固醇。",
+        "key_nutrients": ["Omega-3脂肪酸", "膳食纤维", "钾", "镁", "辅酶Q10", "维生素D"],
+        "recommended_foods": ["深海鱼类", "橄榄油", "坚果", "绿叶蔬菜", "番茄", "燕麦", "豆类"],
+        "avoid_foods": ["高脂肪肉类", "油炸食品", "高盐食品", "含糖饮料", "加工肉类"],
+        "warning_signs": ["胸闷胸痛", "心悸气短", "下肢水肿", "疲劳乏力", "头晕目眩"]
+    },
+    "lungs": {
+        "name": "肺部",
+        "description": "肺部是呼吸系统的主要器官，负责气体交换，吸入氧气排出二氧化碳。",
+        "basic_advice": "戒烟，避免二手烟和空气污染，适当进行有氧运动增强肺功能。",
+        "key_nutrients": ["维生素C", "维生素E", "维生素A", "硒", "镁", "类黄酮"],
+        "recommended_foods": ["柑橘类水果", "绿叶蔬菜", "胡萝卜", "大蒜", "生姜", "绿茶", "苹果"],
+        "avoid_foods": ["辛辣刺激食物", "过多甜食", "油腻食物", "酒精", "冷饮"],
+        "warning_signs": ["慢性咳嗽", "咳痰带血", "呼吸困难", "胸闷胸痛", "反复呼吸道感染"]
+    },
+    "liver": {
+        "name": "肝脏",
+        "description": "肝脏是人体最大的消化腺，负责代谢、解毒、蛋白质合成等重要功能。",
+        "basic_advice": "限酒或戒酒，避免熬夜，谨慎用药，控制体重预防脂肪肝。",
+        "key_nutrients": ["蛋白质", "维生素B族", "维生素C", "维生素E", "硒", "胆碱"],
+        "recommended_foods": ["优质蛋白（鱼、蛋、奶、豆制品）", "绿叶蔬菜", "十字花科蔬菜", "枸杞", "绿茶", "低脂奶制品"],
+        "avoid_foods": ["酒精", "高脂肪食物", "油炸食品", "加工肉类", "过多甜食", "生鱼片等生食"],
+        "warning_signs": ["疲劳乏力", "食欲不振", "恶心呕吐", "皮肤发黄", "肝区疼痛", "腹胀"]
+    },
+    "stomach": {
+        "name": "胃部",
+        "description": "胃是消化系统的重要器官，负责储存、消化和分解食物。",
+        "basic_advice": "规律饮食，细嚼慢咽，避免暴饮暴食，减少辛辣刺激食物。",
+        "key_nutrients": ["蛋白质", "维生素B族", "锌", "膳食纤维", "益生菌"],
+        "recommended_foods": ["小米粥", "山药", "南瓜", "养胃粥", "酸奶", "蒸煮类食物", "面食"],
+        "avoid_foods": ["辛辣刺激", "生冷食物", "咖啡浓茶", "酒精", "油炸食品", "过酸过甜食物"],
+        "warning_signs": ["胃痛胃胀", "反酸嗳气", "恶心呕吐", "食欲不振", "黑便", "消化不良"]
+    },
+    "pancreas": {
+        "name": "胰腺",
+        "description": "胰腺具有内分泌和外分泌功能，分泌消化酶和胰岛素等重要激素。",
+        "basic_advice": "控制饮食，避免暴饮暴食，减少高脂肪食物，控制血糖水平。",
+        "key_nutrients": ["蛋白质", "维生素B族", "维生素C", "维生素E", "镁", "锌"],
+        "recommended_foods": ["低脂蛋白", "蔬菜", "全谷物", "健康脂肪（橄榄油）", "高纤维食物"],
+        "avoid_foods": ["酒精", "高脂肪食物", "油炸食品", "高糖食品", "暴饮暴食"],
+        "warning_signs": ["上腹痛", "恶心呕吐", "体重下降", "血糖异常", "脂肪泻", "消化不良"]
+    },
+    "kidneys": {
+        "name": "肾脏",
+        "description": "肾脏是泌尿系统的核心，负责过滤血液、排除废物、调节水电解质平衡。",
+        "basic_advice": "充分饮水，不憋尿，控制血压血糖，避免滥用药物，定期检查肾功能。",
+        "key_nutrients": ["水分", "维生素C", "维生素B6", "镁", "抗氧化剂"],
+        "recommended_foods": ["充足饮水", "蔓越莓", "蓝莓", "西瓜", "冬瓜", "山药", "黑木耳"],
+        "avoid_foods": ["高盐食品", "过量蛋白质", "酒精", "咖啡过量", "高嘌呤食物"],
+        "warning_signs": ["水肿", "尿量异常", "尿色改变", "腰痛", "疲劳乏力", "高血压"]
+    },
+    "intestines": {
+        "name": "肠道",
+        "description": "肠道是消化系统的重要部分，负责营养吸收和废物排泄，也是人体最大的免疫器官。",
+        "basic_advice": "高纤维饮食，规律排便，补充益生菌，避免滥用抗生素。",
+        "key_nutrients": ["膳食纤维", "益生菌", "益生元", "水分", "维生素D"],
+        "recommended_foods": ["高纤维蔬菜", "全谷物", "发酵食品（酸奶、泡菜）", "水果", "豆类", "充足饮水"],
+        "avoid_foods": ["加工食品", "过多甜食", "油炸食品", "辛辣刺激", "酒精", "抗生素滥用"],
+        "warning_signs": ["便秘", "腹泻", "腹胀腹痛", "便血", "体重异常变化", "肠道敏感"]
+    },
+    "spine": {
+        "name": "脊柱",
+        "description": "脊柱是人体的中轴骨骼，支撑身体，保护脊髓，参与运动。",
+        "basic_advice": "保持正确姿势，避免久坐久站，适当运动增强核心肌群，注意保暖。",
+        "key_nutrients": ["钙", "维生素D", "胶原蛋白", "镁", "磷", "维生素K"],
+        "recommended_foods": ["奶制品", "豆制品", "绿叶蔬菜", "鱼类", "坚果", "富含胶原蛋白食物"],
+        "avoid_foods": ["高盐食品", "过多咖啡因", "碳酸饮料", "酒精", "高糖食品"],
+        "warning_signs": ["颈肩腰背痛", "肢体麻木", "活动受限", "姿势异常", "反复落枕"]
+    }
+}
+
 OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
 MODEL = os.getenv('OPENAI_MODEL', 'gpt-3.5-turbo')
+GYM_PROGRAM_URL = os.getenv('GYM_PROGRAM_URL', 'http://localhost:5001')
+
+def is_valid_url(url):
+    """验证URL是否有效"""
+    if not url or not isinstance(url, str):
+        return False
+    url = url.strip()
+    if not url:
+        return False
+    if not url.startswith('http://') and not url.startswith('https://'):
+        return False
+    try:
+        from urllib.parse import urlparse
+        result = urlparse(url)
+        return all([result.scheme, result.netloc])
+    except Exception:
+        return False
+
+if GYM_PROGRAM_URL and not is_valid_url(GYM_PROGRAM_URL):
+    print(f"警告: GYM_PROGRAM_URL 配置无效: {GYM_PROGRAM_URL}")
+    print("   健身计划联动功能可能无法正常工作")
 
 client = None
 if OPENAI_API_KEY:
@@ -228,7 +347,7 @@ def call_llm_api(user_info):
 @app.route('/')
 def index():
     """首页 - 输入表单"""
-    return render_template('index.html')
+    return render_template('index.html', body_svg=BODY_SVG, organ_info=ORGAN_INFO)
 
 
 @app.route('/analyze', methods=['POST'])
@@ -270,7 +389,7 @@ def analyze():
             flash('AI分析失败，请稍后重试。', 'error')
             return redirect(url_for('index'))
 
-        return render_template('result.html', user_info=user_info, result=result)
+        return render_template('result.html', user_info=user_info, result=result, organ_info=ORGAN_INFO, body_svg=BODY_SVG, gym_program_url=GYM_PROGRAM_URL)
 
     except ValueError as e:
         flash('请输入有效的数值！', 'error')
@@ -279,6 +398,130 @@ def analyze():
         print(f"错误: {e}")
         flash('处理过程中发生错误，请稍后重试。', 'error')
         return redirect(url_for('index'))
+
+
+@app.route('/analyze-organ', methods=['POST'])
+def analyze_organ():
+    """分析特定器官的健康状况"""
+    try:
+        data = request.get_json()
+        organ_id = data.get('organ_id')
+        organ_name = data.get('organ_name')
+        user_info = data.get('user_info', {})
+
+        if not organ_id or organ_id not in ORGAN_INFO:
+            return jsonify({
+                'success': False,
+                'message': '无效的器官ID'
+            }), 400
+
+        organ_basic = ORGAN_INFO.get(organ_id, {})
+
+        if client and OPENAI_API_KEY:
+            analysis = call_organ_llm_api(organ_id, organ_name, user_info, organ_basic)
+        else:
+            analysis = get_demo_organ_analysis(organ_id, organ_name, user_info, organ_basic)
+
+        return jsonify({
+            'success': True,
+            'analysis': analysis
+        })
+
+    except Exception as e:
+        print(f"器官分析错误: {e}")
+        return jsonify({
+            'success': False,
+            'message': str(e)
+        }), 500
+
+
+def call_organ_llm_api(organ_id, organ_name, user_info, organ_basic):
+    """调用大模型进行器官个性化分析"""
+    prompt = f"""你是一位专业的营养师和健康顾问。请根据以下用户信息，针对{organ_name}提供个性化的健康分析和饮食建议。
+
+用户健康信息：
+- 身高：{user_info.get('height', '未提供')} cm
+- 体重：{user_info.get('weight', '未提供')} kg
+- 年龄：{user_info.get('age', '未提供')} 岁
+- 性别：{user_info.get('gender', '未知')}
+- 健康状况：{user_info.get('health_info', '无特殊情况')}
+- 饮食偏好：{user_info.get('diet_preference', '无特殊偏好')}
+- 运动情况：{user_info.get('exercise', '偶尔运动')}
+- 特殊需求：{user_info.get('special_needs', '无')}
+
+{organ_name}基本信息：
+- 简介：{organ_basic.get('description', '')}
+- 关键营养素：{', '.join(organ_basic.get('key_nutrients', []))}
+- 推荐食物：{', '.join(organ_basic.get('recommended_foods', []))}
+- 避免食物：{', '.join(organ_basic.get('avoid_foods', []))}
+
+请按以下JSON格式返回个性化分析结果：
+
+{{
+    "overall_assessment": "基于用户信息对该器官的整体健康评估",
+    "risk_analysis": "根据用户的健康状况，分析该器官可能存在的风险或需要关注的问题",
+    "personalized_advice": "针对该器官的个性化健康建议",
+    "dietary_recommendations": "针对该器官的个性化饮食建议，结合用户的健康状况和饮食偏好",
+    "lifestyle_tips": "生活方式建议，包括运动、睡眠、作息等方面"
+}}
+
+请确保返回的是有效的JSON格式，不要包含任何其他文字。"""
+
+    try:
+        response = client.chat.completions.create(
+            model=MODEL,
+            messages=[
+                {"role": "system", "content": "你是一位专业的营养师和健康顾问，擅长根据个人健康状况提供针对特定器官的个性化建议。请始终用中文回答。"},
+                {"role": "user", "content": prompt}
+            ],
+            temperature=0.7,
+            max_tokens=2000
+        )
+
+        result = response.choices[0].message.content
+        
+        json_start = result.find('{')
+        json_end = result.rfind('}') + 1
+        if json_start != -1 and json_end > json_start:
+            result = result[json_start:json_end]
+        
+        return json.loads(result)
+    except Exception as e:
+        print(f"器官API调用错误: {e}，使用演示模式")
+        return get_demo_organ_analysis(organ_id, organ_name, user_info, organ_basic)
+
+
+def get_demo_organ_analysis(organ_id, organ_name, user_info, organ_basic):
+    """生成器官分析的演示数据"""
+    health_info = user_info.get('health_info', '无特殊情况')
+    bmi_category = user_info.get('bmi_category', '未知')
+    age = user_info.get('age')
+
+    overall_assessment = f"根据您提供的信息，您的{organ_name}整体状况需要关注。"
+    risk_analysis = f"结合您的健康状况（{health_info}），建议您关注{organ_name}的保养。"
+    
+    if bmi_category in ['超重', '肥胖']:
+        risk_analysis += f" 考虑到您的体重状况（{bmi_category}），需要特别注意控制饮食和增加运动，这对{organ_name}健康非常重要。"
+    
+    if age and int(age) > 50:
+        risk_analysis += f" 随着年龄增长，{organ_name}功能可能逐渐下降，建议定期检查并注意保养。"
+
+    personalized_advice = f"建议您定期关注{organ_name}的健康状况，保持良好的生活习惯。"
+    personalized_advice += f" 关键营养素包括：{', '.join(organ_basic.get('key_nutrients', []))}。"
+    
+    dietary_recommendations = f"推荐食物：{', '.join(organ_basic.get('recommended_foods', []))}。"
+    dietary_recommendations += f" 建议减少或避免：{', '.join(organ_basic.get('avoid_foods', []))}。"
+
+    lifestyle_tips = "保持规律作息，避免熬夜；适量运动，增强体质；保持心情愉悦，减少压力。"
+    lifestyle_tips += f" {organ_basic.get('basic_advice', '')}"
+
+    return {
+        "overall_assessment": overall_assessment,
+        "risk_analysis": risk_analysis,
+        "personalized_advice": personalized_advice,
+        "dietary_recommendations": dietary_recommendations,
+        "lifestyle_tips": lifestyle_tips
+    }
 
 
 if __name__ == '__main__':
@@ -290,6 +533,6 @@ if __name__ == '__main__':
     else:
         print("演示模式 - 未配置OpenAI API密钥")
         print("   如需使用真实AI分析，请在.env文件中配置OPENAI_API_KEY")
-    print("服务器地址: http://localhost:5000")
+    print("服务器地址: http://localhost:6000")
     print("=" * 50)
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    app.run(debug=True, host='0.0.0.0', port=6000)
