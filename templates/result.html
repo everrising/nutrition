@@ -220,6 +220,15 @@
         </div>
     </div>
 
+    <div id="gymProgramModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="document.getElementById('gymProgramModal').style.display = 'none';">&times;</span>
+            <h2 id="gymProgramModalTitle">🏋️ 健身计划系统</h2>
+            <div id="gymProgramModalContent">
+            </div>
+        </div>
+    </div>
+
     <style>
         .meal-tabs {
             display: flex;
@@ -308,25 +317,31 @@
 
         document.getElementById('goToGymProgram').addEventListener('click', function() {
             if (!gymProgramUrl || typeof gymProgramUrl !== 'string') {
-                alert('健身计划系统地址未配置，请联系管理员。');
+                showGymProgramWarning('健身计划系统地址未配置');
                 return;
             }
             
             const trimmedUrl = gymProgramUrl.trim();
             if (!trimmedUrl) {
-                alert('健身计划系统地址为空，请联系管理员。');
+                showGymProgramWarning('健身计划系统地址为空');
                 return;
             }
             
             if (!trimmedUrl.startsWith('http://') && !trimmedUrl.startsWith('https://')) {
-                alert('健身计划系统地址格式无效，请联系管理员。');
+                showGymProgramWarning('健身计划系统地址格式无效');
                 return;
             }
             
             try {
                 new URL(trimmedUrl);
             } catch (e) {
-                alert('健身计划系统地址格式无效：' + e.message);
+                showGymProgramWarning('健身计划系统地址格式无效：' + e.message);
+                return;
+            }
+            
+            const isDefaultUrl = trimmedUrl === 'http://localhost:5001' || trimmedUrl === 'http://localhost:5001/';
+            if (isDefaultUrl) {
+                showGymProgramSetupModal();
                 return;
             }
             
@@ -337,22 +352,14 @@
             if (currentUserInfo.age) params.append('age', currentUserInfo.age);
             if (currentUserInfo.gender && currentUserInfo.gender !== '未知') params.append('gender', currentUserInfo.gender);
             if (currentUserInfo.health_info && currentUserInfo.health_info !== '无特殊情况') {
-                try {
-                    params.append('health_info', encodeURIComponent(currentUserInfo.health_info));
-                } catch (e) {
-                    console.warn('健康信息编码失败:', e);
-                }
+                params.append('health_info', currentUserInfo.health_info);
             }
             if (currentUserInfo.diet_preference && currentUserInfo.diet_preference !== '无特殊偏好') {
                 params.append('diet_preference', currentUserInfo.diet_preference);
             }
             if (currentUserInfo.exercise) params.append('exercise', currentUserInfo.exercise);
             if (currentUserInfo.special_needs && currentUserInfo.special_needs !== '无') {
-                try {
-                    params.append('special_needs', encodeURIComponent(currentUserInfo.special_needs));
-                } catch (e) {
-                    console.warn('特殊需求编码失败:', e);
-                }
+                params.append('special_needs', currentUserInfo.special_needs);
             }
             if (currentUserInfo.bmi) params.append('bmi', currentUserInfo.bmi);
             if (currentUserInfo.bmi_category) params.append('bmi_category', currentUserInfo.bmi_category);
@@ -364,12 +371,103 @@
                 new URL(targetUrl);
                 
                 console.log('即将跳转到:', targetUrl);
-                window.location.href = targetUrl;
+                window.open(targetUrl, '_blank');
             } catch (e) {
                 alert('构建跳转URL失败：' + e.message);
                 console.error('URL构建错误:', e);
             }
         });
+
+        function showGymProgramWarning(message) {
+            const modal = document.getElementById('gymProgramModal');
+            const modalTitle = document.getElementById('gymProgramModalTitle');
+            const modalContent = document.getElementById('gymProgramModalContent');
+            
+            modalTitle.textContent = '⚠️ 无法跳转';
+            modalContent.innerHTML = `
+                <p style="color: #e74c3c; font-size: 16px; margin-bottom: 15px;">${message}</p>
+                <p style="margin-bottom: 10px;">请确保已完成以下配置：</p>
+                <ol style="margin-left: 20px; line-height: 1.8;">
+                    <li>克隆并配置 <strong>gym_program</strong> 项目</li>
+                    <li>在 .env 文件中设置正确的 <strong>GYM_PROGRAM_URL</strong></li>
+                    <li>启动 gym_program 服务</li>
+                </ol>
+            `;
+            
+            modal.style.display = 'block';
+        }
+
+        function showGymProgramSetupModal() {
+            const modal = document.getElementById('gymProgramModal');
+            const modalTitle = document.getElementById('gymProgramModalTitle');
+            const modalContent = document.getElementById('gymProgramModalContent');
+            
+            modalTitle.textContent = '🏋️ 健身计划系统配置';
+            modalContent.innerHTML = `
+                <div style="margin-bottom: 20px;">
+                    <h4 style="margin-bottom: 10px; color: #667eea;">当前使用默认配置</h4>
+                    <p style="margin-bottom: 15px;">检测到您使用的是默认地址 <code>http://localhost:5001</code>。</p>
+                    <p style="margin-bottom: 10px;">请按以下步骤配置健身计划系统：</p>
+                </div>
+                
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                    <h4 style="margin-bottom: 10px;">📋 配置步骤</h4>
+                    <ol style="margin-left: 20px; line-height: 2;">
+                        <li>克隆项目：<code>git clone https://github.com/everrising/gym_program.git</code></li>
+                        <li>进入项目目录并安装依赖</li>
+                        <li>启动服务（默认端口 5001）</li>
+                        <li>在本项目的 .env 文件中配置：<code>GYM_PROGRAM_URL=http://localhost:5001</code></li>
+                    </ol>
+                </div>
+                
+                <div style="background: #fff3cd; padding: 12px; border-radius: 8px; border-left: 4px solid #ffc107;">
+                    <p style="margin: 0; color: #856404;">
+                        <strong>提示：</strong>如果 gym_program 项目已启动，您可以点击下方按钮尝试跳转。
+                    </p>
+                </div>
+                
+                <div style="margin-top: 20px; text-align: center;">
+                    <button id="tryJumpAnyway" class="btn btn-primary" style="margin-right: 10px;">
+                        🔄 尝试跳转
+                    </button>
+                    <button id="closeGymModal" class="btn btn-secondary">
+                        关闭
+                    </button>
+                </div>
+            `;
+            
+            modal.style.display = 'block';
+            
+            setTimeout(() => {
+                document.getElementById('tryJumpAnyway').addEventListener('click', function() {
+                    const params = new URLSearchParams();
+                    if (currentUserInfo.height) params.append('height', currentUserInfo.height);
+                    if (currentUserInfo.weight) params.append('weight', currentUserInfo.weight);
+                    if (currentUserInfo.age) params.append('age', currentUserInfo.age);
+                    if (currentUserInfo.gender && currentUserInfo.gender !== '未知') params.append('gender', currentUserInfo.gender);
+                    if (currentUserInfo.health_info && currentUserInfo.health_info !== '无特殊情况') {
+                        params.append('health_info', currentUserInfo.health_info);
+                    }
+                    if (currentUserInfo.diet_preference && currentUserInfo.diet_preference !== '无特殊偏好') {
+                        params.append('diet_preference', currentUserInfo.diet_preference);
+                    }
+                    if (currentUserInfo.exercise) params.append('exercise', currentUserInfo.exercise);
+                    if (currentUserInfo.special_needs && currentUserInfo.special_needs !== '无') {
+                        params.append('special_needs', currentUserInfo.special_needs);
+                    }
+                    if (currentUserInfo.bmi) params.append('bmi', currentUserInfo.bmi);
+                    if (currentUserInfo.bmi_category) params.append('bmi_category', currentUserInfo.bmi_category);
+                    
+                    const targetUrl = 'http://localhost:5001?' + params.toString();
+                    window.open(targetUrl, '_blank');
+                    modal.style.display = 'none';
+                });
+                
+                document.getElementById('closeGymModal').addEventListener('click', function() {
+                    modal.style.display = 'none';
+                });
+            }, 100);
+        }
 
         document.querySelectorAll('.organ').forEach(organ => {
             organ.style.cursor = 'pointer';
