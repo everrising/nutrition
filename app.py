@@ -108,6 +108,7 @@ ORGAN_INFO = {
 
 OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
 MODEL = os.getenv('OPENAI_MODEL', 'gpt-3.5-turbo')
+GYM_PROGRAM_URL = os.getenv('GYM_PROGRAM_URL', 'http://localhost:5001')
 
 client = None
 if OPENAI_API_KEY:
@@ -368,7 +369,7 @@ def analyze():
             flash('AI分析失败，请稍后重试。', 'error')
             return redirect(url_for('index'))
 
-        return render_template('result.html', user_info=user_info, result=result, organ_info=ORGAN_INFO, body_svg=BODY_SVG)
+        return render_template('result.html', user_info=user_info, result=result, organ_info=ORGAN_INFO, body_svg=BODY_SVG, gym_program_url=GYM_PROGRAM_URL)
 
     except ValueError as e:
         flash('请输入有效的数值！', 'error')

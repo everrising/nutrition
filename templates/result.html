@@ -177,6 +177,7 @@
 
                     <div class="action-buttons">
                         <a href="{{ url_for('index') }}" class="btn btn-secondary">🔄 重新分析</a>
+                        <button id="goToGymProgram" class="btn btn-primary">🏋️ 生成健身计划</button>
                     </div>
                 </div>
 
@@ -290,6 +291,7 @@
 
     <script>
         const organData = {{ organ_info | tojson | safe }};
+        const gymProgramUrl = {{ gym_program_url | tojson | safe }};
         
         const currentUserInfo = {
             height: {{ user_info.height | tojson }},
@@ -303,6 +305,24 @@
             bmi: {{ user_info.bmi | tojson }},
             bmi_category: {{ user_info.bmi_category | tojson }}
         };
+
+        document.getElementById('goToGymProgram').addEventListener('click', function() {
+            const params = new URLSearchParams();
+            
+            if (currentUserInfo.height) params.append('height', currentUserInfo.height);
+            if (currentUserInfo.weight) params.append('weight', currentUserInfo.weight);
+            if (currentUserInfo.age) params.append('age', currentUserInfo.age);
+            if (currentUserInfo.gender && currentUserInfo.gender !== '未知') params.append('gender', currentUserInfo.gender);
+            if (currentUserInfo.health_info && currentUserInfo.health_info !== '无特殊情况') params.append('health_info', currentUserInfo.health_info);
+            if (currentUserInfo.diet_preference && currentUserInfo.diet_preference !== '无特殊偏好') params.append('diet_preference', currentUserInfo.diet_preference);
+            if (currentUserInfo.exercise) params.append('exercise', currentUserInfo.exercise);
+            if (currentUserInfo.special_needs && currentUserInfo.special_needs !== '无') params.append('special_needs', currentUserInfo.special_needs);
+            if (currentUserInfo.bmi) params.append('bmi', currentUserInfo.bmi);
+            if (currentUserInfo.bmi_category) params.append('bmi_category', currentUserInfo.bmi_category);
+            
+            const separator = gymProgramUrl.includes('?') ? '&' : '?';
+            window.location.href = gymProgramUrl + separator + params.toString();
+        });
 
         document.querySelectorAll('.organ').forEach(organ => {
             organ.style.cursor = 'pointer';
